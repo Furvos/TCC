@@ -94,6 +94,8 @@ No benchmark da Fase 1 mede-se a taxa de factíveis do G1. Perto de 0% em milhar
 
 O índice de conectividade reportado nos resultados é binário (% de mapas com caminho), independente de `V_conn` ser graduada.
 
+`V_wfc` continua na definição, mas não disparou em nenhum dos 21 000 mapas da Fase 1 (D-026): com este tileset, o WFC sempre fecha o mapa.
+
 ## 4. Função de qualidade — aprovado
 
 Calculada só para mapas factíveis; idêntica em G2, G3 e G4. Valor entre 0 e 1: média simples (pesos iguais) de três notas.
@@ -133,3 +135,18 @@ Medido em número de gerações de WFC (não em épocas), igual para G2, G3 e G4
 | G4 | GA-WFC Penalizado (mesmo cromossomo e WFC do G3; fitness = qualidade − λ·Σviolações, λ ∈ {0,01; 0,1; 1; 10}) | opcional, só com aprovação |
 
 Entre G3 e G4 só muda a estratégia de tratar restrições. WFC, cromossomo, operadores, avaliação, orçamento e seeds-base são os mesmos em todos os grupos.
+
+## 8. Métricas finais — aprovado
+
+Métricas comparadas entre os grupos na Fase 6:
+
+| Métrica | Definição |
+|---|---|
+| Índice de conectividade | % de mapas com caminho spawn→objetivo (binário). |
+| % de factíveis | % de mapas com todas as violações = 0. |
+| Qualidade | Seção 4, só nos factíveis. |
+| Variância estrutural | Distância de Hamming média normalizada entre pares de mapas e divergência entre as distribuições de padrões 2×2 (Fase 2). |
+| **Custo computacional (D-026)** | Gerações de WFC consumidas até o primeiro mapa factível de cada run (G2: índice do primeiro factível; G3 e G4: gerações acumuladas até o primeiro indivíduo factível; G1 não se aplica, pois gera um mapa só) e tempo de parede da run. |
+| Tempo de processamento | Tempo por geração de WFC e por run. |
+
+O **custo de backtracking** (contradições, backtracks e recomeços) continua registrado em cada mapa, mas é **resultado descritivo**, não métrica comparada: na Fase 1 foi zero em 21 000 mapas com o tileset aprovado (D-026, `docs/BENCHMARK_FASE1.md`).

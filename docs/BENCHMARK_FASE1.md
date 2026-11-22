@@ -2,7 +2,20 @@
 
 Execução de 22/11/2026, G1 (uma execução do WFC por seed-base, com borda e âncoras pré-fixadas), tileset `hybrid-10`.
 
-**Ambiente:** máquina virtual de nuvem do Claude, Ubuntu 24.04, x64, 2 vCPUs Intel Xeon 2,1 GHz, .NET 8.0.34, Release, uma thread. **Não é a máquina do Nícolas.** Os números servem para checar a meta e dimensionar o orçamento; os oficiais do TCC devem ser refeitos no Windows com o mesmo comando.
+## Resultado oficial — Windows do Nícolas
+
+Windows 10 (build 19045), x64, 4 processadores lógicos, .NET 8.0.21, Release, commit `8bbd8ca`. Config `configs/phase1-benchmark.json` (500 seeds por tamanho, 30 de aquecimento).
+
+| Área interna | Média (ms) | Desvio (ms) | Mediana (ms) | p95 (ms) | Mín. (ms) | Máx. (ms) | Sucesso | Contradições / backtracks |
+|---|---|---|---|---|---|---|---|---|
+| 32×32 | 1,359 | 1,212 | 0,966 | 3,451 | 0,838 | 14,964 | 100% | 0 / 0 |
+| 64×64 | 10,104 | 1,392 | 9,582 | 12,572 | 8,768 | 22,884 | 100% | 0 / 0 |
+
+Meta (≤ 20 ms em média no 32×32): **atingida**. A mediana é igual à da nuvem. No 32×32, 30 dos 500 mapas passaram de 3 ms e puxaram o p95; estão espalhados ao longo da execução (não no início), o que indica interferência de outros processos da máquina e não aquecimento do JIT. Os 24 testes passaram com o xUnit real, incluindo o hash de referência gerado no Linux: o determinismo entre plataformas está confirmado.
+
+## Resultado na nuvem (referência e checagem de contradições)
+
+**Ambiente:** máquina virtual de nuvem do Claude, Ubuntu 24.04, x64, 2 vCPUs Intel Xeon 2,1 GHz, .NET 8.0.34, Release, uma thread. Os números oficiais são os do Windows, acima.
 
 Configs: `configs/phase1-benchmark.json` (seeds 1 000 000 a 1 000 499, 30 de aquecimento) e `configs/phase1-contradiction-check.json` (seeds 2 000 000 a 2 009 999). Limites do solver: 1000 backtracks por tentativa, 4 recomeços. Tempo medido dentro do solver (Stopwatch), sem a escrita em disco.
 

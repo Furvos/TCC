@@ -26,7 +26,7 @@ O foco saiu de uma RNN como planejadora do mapa e passou para o FI-2Pop, depois 
 
 ## Decisões por tema
 
-Dezessete decisões registradas até 22/11/2026: tileset, spawn, restrições, qualidade e tamanhos de mapa estão aprovados; o orçamento depende do benchmark da Fase 1.
+Dezoito decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
 
 ### Grupos experimentais
 
@@ -81,6 +81,16 @@ Sinuosidade = comprimento do menor caminho ÷ distância de Manhattan − 1, lim
 | --- | --- | --- | --- | --- |
 | D-017 | P | Experimentos em 32×32 e 64×64 (área interna). Escala ≥256×256 só na Fase 8, por chunks de 32×32, fora da análise estatística | (B) Só 32×32; (C) 32×32, 64×64 e 128×128; critério antigo de ≥256×256 | O GA chama o WFC centenas de milhares de vezes por execução (300 mil no artigo), e o custo de cada chamada cresce com o número de células (142–334 ms num 30×30 no artigo; um 256×256 tem ~70× mais células). B não permite dizer nada sobre escala; C e o critério antigo não cabem no prazo com 30 execuções por grupo. Dois tamanhos mostram se o efeito se mantém quando o mapa cresce 4× em células |
 
+### Métricas de resultado
+
+| ID | Tipo | Decisão | Alternativa deixada de lado | Motivo |
+| --- | --- | --- | --- | --- |
+| D-026 | P | "Custo de backtracking" deixa de ser métrica comparada e vira resultado descritivo. Entra o custo computacional: gerações de WFC consumidas até o primeiro mapa factível de cada execução, mais o tempo de parede. `V_wfc` continua na definição de factibilidade | (B) Ajustar o tileset para gerar contradições; (C) Manter a métrica como estava | Na Fase 1 o tileset aprovado gerou 0 contradições em 21 000 mapas, com o contador validado num tileset restritivo (coloração com 3 cores). O boost do cromossomo não altera domínios, então G2, G3 e G4 também teriam zero: a métrica não separaria os grupos. B mudaria a D-003 só para a métrica não dar zero, e contradição local não é o problema estudado |
+
+Para a Metodologia e os Resultados: o zero de backtracking é um achado, não um defeito. Com propagação de arco, cada colocação já remove dos vizinhos as opções incompatíveis, e módulos como grama e caminho aceitam quase qualquer vizinho; o WFC nunca fica sem saída. Isso reforça o argumento do trabalho: o WFC resolve o local sem esforço e falha só no global. A mudança de métrica foi feita antes de qualquer experimento.
+
+No G1 o custo computacional não se aplica (uma geração só por mapa). No G2 é o índice do primeiro factível; no G3 e no G4, as gerações acumuladas até o primeiro indivíduo factível.
+
 ### Ambiente
 
 | ID | Tipo | Decisão | Motivo |
@@ -107,11 +117,11 @@ Componentes herdados sem mudança (Fase 4): cromossomo com um gene por célula e
 
 ## Pendências, riscos e checagens
 
-Falta uma decisão da Fase 0: o orçamento, que depende do benchmark da Fase 1. As demais estão aprovadas e o portão da Fase 0 foi solicitado.
+Fase 0 aprovada em 22/11/2026. Falta só o orçamento (decisão 6), que será proposto depois da Fase 2, quando o custo da avaliação por mapa for medido. O WFC sozinho custa cerca de 1 ms por mapa 32×32 e 10 ms por mapa 64×64 (médias medidas no Windows).
 
 - [x] Decisão 5 — tamanhos de mapa: 32×32 e 64×64 aprovados (D-017); escala na Fase 8
 - [x] D-016 — sinuosidade com distância de Manhattan confirmada
-- [ ] Decisão 6 — orçamento em gerações de WFC: depende do benchmark da Fase 1
+- [ ] Decisão 6 — orçamento em gerações de WFC: proposta depois da Fase 2
 - [ ] Confirmar a versão exata da Unity LTS
 - [ ] Pesquisa bibliográfica: confirmar por busca sistemática que FI-2Pop + WFC ainda não foi publicado
 
@@ -120,8 +130,8 @@ Falta uma decisão da Fase 0: o orçamento, que depende do benchmark da Fase 1. 
 | Risco | Checagem | Quando |
 | --- | --- | --- |
 | Factibilidade rara demais (perto de 0%) ou fácil demais (acima de \~50%) no G1 | Medir a taxa de factíveis com as quatro violações | Benchmark da Fase 1 |
-| Backtracking continuar perto de zero, como no sistema antigo | Teste com tileset propositalmente restritivo; medir no tileset real | Fase 1 |
-| Meta de ≤ 20 ms por mapa 32×32 inatingível | Profiling; se persistir, propor nova meta | Fase 1 |
-| Custo do 64×64 forçar orçamento menor nesse tamanho | Medir no benchmark e decidir junto com o orçamento | Fase 1 |
+| Backtracking continuar perto de zero, como no sistema antigo | Confirmado: 0 contradições em 21 000 mapas, com o contador validado. Resolvido pela D-026 | Fase 1 |
+| Meta de ≤ 20 ms por mapa 32×32 inatingível | Atingida: 1,36 ms em média no Windows (mediana 0,97 ms) | Fase 1 |
+| Custo do 64×64 forçar orçamento menor nesse tamanho | Medido: cerca de 10 ms por mapa; decidir junto com o orçamento | Fase 1 |
 | Pesos iguais entre as três notas de qualidade são arbitrários | Declarar como limitação | Escrita |
 | Limite de 4 células em `V_mountain` é arbitrário | Declarar como limitação | Escrita |

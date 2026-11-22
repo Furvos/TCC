@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Wfc.Core\Wfc.Core.csproj" />
+    <ProjectReference Include="..\Wfc.Evaluation\Wfc.Evaluation.csproj" />
   </ItemGroup>
 </Project>

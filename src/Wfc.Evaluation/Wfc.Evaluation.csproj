@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Avaliação de mapas: conectividade, violações, qualidade e métricas de conjunto. Sem dependências externas. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Wfc.Evaluation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Wfc.Core\Wfc.Core.csproj" />
+  </ItemGroup>
+</Project>

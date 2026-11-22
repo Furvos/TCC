@@ -67,6 +67,13 @@ namespace Xunit
             if (expected.SequenceEqual(actual)) throw new XunitException("Sequências iguais.");
         }
 
+        public static T Single<T>(IEnumerable<T> items)
+        {
+            var list = items.ToList();
+            if (list.Count != 1) throw new XunitException($"Esperado 1 item, obtidos {list.Count}.");
+            return list[0];
+        }
+
         public static void NotNull(object? value)
         {
             if (value == null) throw new XunitException("Esperado não nulo.");

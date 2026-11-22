@@ -1,0 +1,10 @@
+{
+  "name": "phase2-g1-feasibility",
+  "tileset": "configs/tileset.json",
+  "sizes": [32, 64],
+  "seedStart": 3000000,
+  "seedCount": 2000,
+  "warmupCount": 30,
+  "solver": { "maxBacktracksPerAttempt": 1000, "maxRestarts": 4 },
+  "anchors": { "oppositeHalves": true, "minDistance": null }
+}

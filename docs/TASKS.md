@@ -15,12 +15,16 @@
 | 0 | Portão: SPEC aprovada (exceto orçamento, que fecha após a Fase 1) | aprovado (22/11) | |
 | 1 | Estrutura do repositório na raiz | feito | |
 | 1 | `Wfc.Core` (PCG32, tileset, layout, solver com backtracking, pesos por célula) | feito | |
-| 1 | Testes obrigatórios (24 testes, todos verdes no substituto do xUnit) | feito | rodar `dotnet test` no Windows |
+| 1 | Testes obrigatórios (24 testes) | feito: verdes no substituto (nuvem) e no xUnit real (Windows, 22/11) | |
 | 1 | Formato de mapa v1, JSON Schema, `/samples`, prévia PNG | feito | |
-| 1 | Benchmark (`docs/BENCHMARK_FASE1.md`) | feito na nuvem | repetir no Windows |
-| 1 | Decisão: tileset sem contradições → métrica de backtracking e `V_wfc` | aguardando | Nícolas |
-| 1 | Portão da Fase 1 | aguardando | Nícolas |
-| 2 | Avaliação (`Wfc.Evaluation`) | não iniciada | Fase 1 |
+| 1 | Benchmark (`docs/BENCHMARK_FASE1.md`) | feito: nuvem e Windows (oficial) | |
+| 1 | Decisão D-026: backtracking vira descritivo; entra custo computacional | aprovado (opção A) | |
+| 1 | Portão da Fase 1 | aprovado (22/11) | |
+| 2 | Avaliação (`Wfc.Evaluation`): conectividade, violações, qualidade, métricas de conjunto | feito | |
+| 2 | Testes com mapas montados à mão + conferência contra referências (20 testes) | feito (substituto do xUnit) | rodar `dotnet test` no Windows |
+| 2 | Taxa de factíveis do G1 (SPEC 3.2) | medida: 0% — **parada prevista na SPEC** | decisão do Nícolas |
+| 2 | Confirmar Jensen–Shannon para a divergência de padrões 2×2 | proposto | Nícolas |
+| 2 | Portão da Fase 2 | bloqueado | decisões acima |
 | 3 | Baselines G1 e G2; lote de calibração das violações | não iniciada | Fase 2 |
 | 4 | Base evolutiva (`Wfc.Evolution`) | não iniciada | Fase 3 |
 | 5 | FI-2Pop-WFC (G3) | não iniciada | Fase 4 |
@@ -41,7 +45,7 @@
 |---|---|---|
 | Repositório `Furvos/TCC` com `docs/` versionado | pendente | push destes arquivos |
 | Ambiente .NET para compilar e medir | parcial | SDK 8 instalado na nuvem do Claude (sem NuGet). Benchmarks oficiais e `dotnet test` com xUnit real: no Windows do Nícolas |
-| Primeiro commit no repositório | pendente | aprovação do Nícolas |
+| Primeiro commit no repositório | feito pelo Nícolas (`8bbd8ca`) | |
 
 ## Pesquisa bibliográfica (paralela)
 

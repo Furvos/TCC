@@ -9,6 +9,7 @@ Documentação em `docs/`: `SPEC.md` (especificação aprovada), `DECISIONS.md`,
 | Pasta | Conteúdo |
 |---|---|
 | `src/Wfc.Core` | WFC Simple Tiled Model (netstandard2.1, sem dependências, compatível com Unity) |
+| `src/Wfc.Evaluation` | Avaliação: conectividade, violações, qualidade, métricas de conjunto (netstandard2.1) |
 | `src/Wfc.IO` | Leitura do tileset e escrita/leitura do formato de mapa (net8.0) |
 | `src/Wfc.Experiments` | Runner de experimentos dirigido por config (net8.0) |
 | `tests/` | Testes xUnit (`Wfc.Core.Tests`) e um substituto offline do xUnit (`XunitShim`) |
@@ -21,7 +22,7 @@ Documentação em `docs/`: `SPEC.md` (especificação aprovada), `DECISIONS.md`,
 
 ```bash
 # testes (com acesso ao NuGet)
-dotnet test tests/Wfc.Core.Tests -c Release
+dotnet test -c Release
 
 # testes sem NuGet (substituto do xUnit)
 dotnet build tests/Wfc.Core.Tests -c Release -p:UseXunitShim=true
@@ -29,6 +30,9 @@ dotnet tests/Wfc.Core.Tests/bin/Release/net8.0/Wfc.Core.Tests.dll
 
 # benchmark da Fase 1 (saída em results/phase1-benchmark/)
 dotnet run --project src/Wfc.Experiments -c Release -- bench configs/phase1-benchmark.json
+
+# Fase 2: taxa de factíveis do G1 (saída em results/phase2-g1-feasibility/)
+dotnet run --project src/Wfc.Experiments -c Release -- feasibility configs/phase2-g1-feasibility.json
 
 # mapas de exemplo e prévia
 dotnet run --project src/Wfc.Experiments -c Release -- sample configs/phase1-samples.json

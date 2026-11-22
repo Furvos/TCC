@@ -53,8 +53,11 @@
     [9,0,0,1,7,0,1,0,1,4,1,1,7,0,6,0,2,7,7,0,1,0,4,0,0,0,0,4,5,6,0,2,0,9],
     [9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9]
   ],
-  "path": null,
-  "violationCells": {},
+  "path": [[2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [12, 4], [13, 4], [14, 4], [15, 4], [16, 4], [17, 4], [18, 4], [19, 4], [20, 4], [21, 4], [22, 4], [23, 4], [24, 4], [25, 4], [26, 4], [27, 4], [28, 4], [29, 4], [29, 5], [29, 6], [29, 7], [29, 8]],
+  "violationCells": {
+    "mountain": [[7, 9], [8, 9], [9, 9], [31, 9]],
+    "river": [[25, 2], [30, 2], [31, 2], [13, 3], [21, 6], [23, 6], [4, 9], [14, 8], [15, 8], [24, 8], [16, 9], [21, 10], [21, 11], [2, 12], [9, 12], [22, 12], [13, 14], [14, 15], [13, 16], [19, 14], [6, 15], [12, 17], [24, 20], [30, 20], [5, 24], [8, 28], [18, 30], [7, 31], [10, 31]]
+  },
   "metadata": {
     "group": "G1",
     "seedBase": 3,
@@ -62,8 +65,8 @@
     "config": "phase1-samples",
     "tileset": "hybrid-10",
     "commit": "uncommitted",
-    "generator": {"success": true, "failureReason": "None", "contradictions": 0, "backtracks": 0, "restarts": 0, "observations": 1004, "elapsedMs": 6.777},
-    "metrics": {},
-    "violations": {}
+    "generator": {"success": true, "failureReason": "None", "contradictions": 0, "backtracks": 0, "restarts": 0, "observations": 1004, "elapsedMs": 7.905},
+    "metrics": {"Q_reach": 1, "Q_sinuosity": 0, "Q_variety": 1, "anchorDistance": 32, "connected": 1, "feasible": 0, "pathLength": 32},
+    "violations": {"N_conn": 0, "N_mountain": 1, "N_river": 1, "V_conn": 0, "V_mountain": 2, "V_river": 29, "V_wfc": 0, "sum": 2}
   }
 }

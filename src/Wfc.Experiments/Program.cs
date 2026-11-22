@@ -17,7 +17,8 @@ namespace Wfc.Experiments
     /// <summary>
     /// Runner da Fase 1.
     ///   bench  &lt;config.json&gt;  benchmark do WFC (G1: uma execução por seed-base)
-    ///   sample &lt;config.json&gt;  exporta mapas de exemplo no formato v1
+    ///   sample &lt;config.json&gt;  exporta mapas de exemplo no formato v1 (já avaliados)
+    ///   feasibility &lt;config.json&gt;  Fase 2: taxa de factíveis do G1, violações, qualidade, custo da avaliação
     /// Caminhos relativos da config são resolvidos a partir da raiz do repositório (pasta com docs/).
     /// </summary>
     public static class Program
@@ -28,7 +29,7 @@ namespace Wfc.Experiments
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Uso: Wfc.Experiments <bench|sample> <config.json>");
+                Console.Error.WriteLine("Uso: Wfc.Experiments <bench|sample|feasibility> <config.json>");
                 return 2;
             }
 
@@ -39,6 +40,7 @@ namespace Wfc.Experiments
             {
                 case "bench": return Bench.Run(root, configPath, config);
                 case "sample": return Samples.Run(root, configPath, config);
+                case "feasibility": return Feasibility.Run(root, configPath, config);
                 default:
                     Console.Error.WriteLine($"Comando desconhecido: {args[0]}");
                     return 2;
@@ -219,6 +221,7 @@ namespace Wfc.Experiments
         public static int Run(string root, string configPath, Phase1Config config)
         {
             var tileset = TilesetLoader.LoadFile(Path.Combine(root, config.Tileset), out string tilesetName);
+            var roles = new Wfc.Evaluation.TileRoles(tileset);
             string outDir = Path.Combine(root, string.IsNullOrEmpty(config.OutDir) ? "samples" : config.OutDir);
             string commit = Git.Commit(root);
             foreach (int size in config.Sizes)
@@ -232,9 +235,11 @@ namespace Wfc.Experiments
                         Group = "G1", SeedBase = seed, Config = config.Name, Tileset = tilesetName, Commit = commit,
                     };
                     var doc = MapDocumentFactory.FromResult(tileset, layout, r, meta);
+                    var eval = new Wfc.Evaluation.MapEvaluator(roles, layout.Width, layout.Height).Evaluate(r.Tiles, layout.Spawn, layout.Goal);
+                    EvaluationExport.Apply(doc, eval);
                     string file = Path.Combine(outDir, $"g1_{size}x{size}_seed{seed}.json");
                     MapDocumentJson.WriteFile(file, doc);
-                    Console.WriteLine($"{file}: sucesso={r.Success} backtracks={r.Backtracks} tempo={r.ElapsedMs:F2} ms");
+                    Console.WriteLine($"{file}: sucesso={r.Success} factível={eval.Feasible} V_conn={eval.VConn} V_river={eval.VRiver} V_mountain={eval.VMountain}");
                 }
             }
             return 0;
