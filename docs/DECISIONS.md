@@ -22,15 +22,24 @@ Espelha o documento "Registro de decisões — FI-2Pop-WFC (TCC)" no claude.ai, 
 | D-015 | 2026-11-22 | P | Terceira nota da qualidade = variedade no percurso. | Entropia de biomas do mapa inteiro. | Entropia é métrica de resultado (vantagem por construção) e empurra o mapa contra os pesos do tileset. |
 | D-016 | 2026-11-22 | P | Sinuosidade usa distância de Manhattan como denominador (confirmado pelo Nícolas). | Distância euclidiana ("linha reta"). | Em vizinhança de 4 o menor caminho tem exatamente a distância de Manhattan, então o caminho direto vale 0 em qualquer posição. Com a euclidiana, o caminho direto já pontuaria (≈ 0,34 com âncoras em (0,0) e (6,3)) e a nota dependeria do ângulo entre as âncoras. Proposta como E; reclassificada como P por afetar a métrica. |
 | D-017 | 2026-11-22 | P | Tamanhos dos experimentos: 32×32 e 64×64 (área interna). ≥256×256 só na Fase 8, por chunks de 32×32, fora da estatística. | (B) só 32×32; (C) 32×32, 64×64 e 128×128; critério antigo ≥256×256. | B não diz nada sobre escala. C e o critério antigo são inviáveis no prazo: o GA chama o WFC ~300 mil vezes por run e o custo cresce com o número de células (artigo: 142–334 ms num 30×30). Dois tamanhos mostram se o efeito se mantém com 4× mais células. |
+| D-018 | 2026-11-22 | E | `Wfc.Core` em netstandard2.1 sem nenhuma dependência; tileset JSON e formato de mapa ficam em `Wfc.IO` (net8.0, System.Text.Json nativo). | Serialização dentro do Core. | System.Text.Json em netstandard2.1 exige pacote NuGet e conflita com o Newtonsoft da Unity. O Core fica utilizável na Unity, se um dia for preciso. |
+| D-019 | 2026-11-22 | E | PRNG PCG32 próprio, com um fluxo (stream) por uso da seed-base (âncoras, WFC); `DetMath.Log` próprio, só com + − × ÷, no cálculo da entropia. | `System.Random`; `Math.Log`. | `System.Random` muda entre versões do .NET. `Math.Log` depende da libm e pode diferir no último bit entre sistemas, o que mudaria desempates. Testes: saída igual à referência em C do PCG e hash de referência de mapas para comparar Linux × Windows. |
+| D-020 | 2026-11-22 | E | Célula de menor entropia de Shannon (com os pesos da célula), desempate por ruído em [0, 10⁻⁶) sorteado por célula no início; varredura linear. | Reservoir sampling entre empates; fila de prioridade. | Barato e determinístico. A varredura é quadrática; 64×64 leva ~10 ms, aceitável por ora. |
+| D-021 | 2026-11-22 | E | Backtracking cronológico com trail: desfaz a última decisão e proíbe o módulo escolhido. Limites padrão: 1000 backtracks por tentativa, 4 recomeços; esgotados, `V_wfc` = 1. | Recomeçar do zero a cada contradição. | Backtracking real, como pedido. Os limites ficam na config de cada experimento. |
+| D-022 | 2026-11-22 | E | Módulos com peso-base 0 (`border`) são retirados do domínio inicial das células livres. | Mantê-los no domínio sem nunca escolhê-los. | Com `border` no domínio, toda célula teria um "coringa" compatível com tudo, e a propagação deixaria passar combinações impossíveis. Implementa D-005. |
+| D-023 | 2026-11-22 | E | Âncoras: corte vertical ou horizontal sorteado; uma âncora em cada metade; distância mínima W/2 medida em Manhattan. | Distância euclidiana. | Coerente com D-016 e com o caminho em vizinhança de 4. |
+| D-024 | 2026-11-22 | E | Formato de mapa v1: coordenadas da grade completa (com borda), `tiles[y][x]`, `null` quando o WFC falha. Ver `docs/MAP_FORMAT.md`. | Exportar só a área interna. | O viewer desenha a borda e não precisa converter coordenadas. |
+| D-025 | 2026-11-22 | E | Testes escritos em xUnit; sem acesso ao NuGet, rodam com um substituto mínimo (`tests/XunitShim`, opção `-p:UseXunitShim=true`). | Adiar os testes até haver NuGet. | O NuGet está bloqueado nos ambientes do Claude. No Windows do Nícolas, `dotnet test` usa o xUnit real. |
 
 ## Pendentes
 
+- **Nova (Fase 1): o tileset aprovado não gera contradições** (0 em 20 000 mapas; `docs/BENCHMARK_FASE1.md`). Decidir o que fazer com a métrica "custo de backtracking" e com `V_wfc`. Aguardando o Nícolas.
 - Decisão 6 (orçamento em gerações de WFC): depende do benchmark da Fase 1. Pode diferir entre 32×32 e 64×64, mas é igual entre os grupos em cada tamanho.
 
 ## Riscos em aberto
 
 - Factibilidade rara demais (≈0%) ou fácil demais (>~50%) no G1 com as quatro violações juntas; checar na Fase 1 (SPEC 3.2).
-- Backtracking pode continuar perto de zero com este tileset; medir na Fase 1 antes de manter "custo de backtracking" como métrica.
-- Meta de ≤ 20 ms por mapa 32×32 pode ser inatingível; profiling antes de seguir.
+- ~~Backtracking pode continuar perto de zero com este tileset~~ → **confirmado na Fase 1**: zero em 20 000 mapas, com o contador validado num tileset restritivo. Ver pendente acima.
+- ~~Meta de ≤ 20 ms por mapa 32×32~~ → atingida na máquina de nuvem (1,07 ms em média); confirmar no Windows.
 - Custo do 64×64 pode forçar um orçamento menor nesse tamanho; decidir junto com a decisão 6.
 - Pesos iguais entre as notas de qualidade e o limite 4 de `V_mountain` são arbitrários: declarar como limitações no texto.

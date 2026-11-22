@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Serialização (tileset JSON e formato de mapa). net8.0 para usar System.Text.Json sem pacote externo. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Wfc.IO</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Wfc.Core\Wfc.Core.csproj" />
+  </ItemGroup>
+</Project>

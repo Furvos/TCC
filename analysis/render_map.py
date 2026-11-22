@@ -1,0 +1,86 @@
+"""Renderiza um mapa no formato v1 (docs/MAP_FORMAT.md) como PNG 2D.
+
+Uso: python analysis/render_map.py <mapa.json> [<mais mapas.json> ...] -o <saida.png>
+Vários mapas são postos lado a lado.
+"""
+import argparse
+import json
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import ListedColormap  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+COLORS = {
+    "grass": "#8cc66d",
+    "forest": "#2f6b3a",
+    "hill": "#a39b5a",
+    "mountain": "#6e6259",
+    "river": "#3b82c4",
+    "lake": "#1f4f8a",
+    "sand": "#f2e6b1",
+    "path": "#d9822b",
+    "bridge": "#5a3311",
+    "border": "#222222",
+}
+
+LABELS_PT = {
+    "grass": "grama", "forest": "floresta", "hill": "colina", "mountain": "montanha", "river": "rio",
+    "lake": "lago", "sand": "areia", "path": "caminho", "bridge": "ponte", "border": "borda",
+}
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    if doc.get("schemaVersion") != 1:
+        raise ValueError(f"{path}: schemaVersion {doc.get('schemaVersion')} não suportada")
+    return doc
+
+
+def draw(ax, doc, title=None):
+    table = sorted(doc["tileTable"], key=lambda t: t["id"])
+    cmap = ListedColormap([COLORS.get(t["name"], "#ff00ff") for t in table])
+    if doc["tiles"] is None:
+        ax.text(0.5, 0.5, "WFC falhou", ha="center", va="center")
+    else:
+        ax.imshow(doc["tiles"], cmap=cmap, vmin=-0.5, vmax=len(table) - 0.5, interpolation="nearest")
+    if doc.get("path"):
+        xs, ys = zip(*doc["path"])
+        ax.plot(xs, ys, color="#ffffff", linewidth=1.2)
+    for key, marker, color in (("spawn", "o", "#ffdd00"), ("goal", "*", "#ff3b30")):
+        p = doc[key]
+        ax.scatter([p["x"]], [p["y"]], marker=marker, s=90, c=color, edgecolors="black", linewidths=0.8, zorder=3)
+    meta = doc["metadata"]
+    gen = meta["generator"]
+    w, h = doc["width"] - 2 * doc["borderThickness"], doc["height"] - 2 * doc["borderThickness"]
+    ax.set_title(title or f"{meta['group']} · {w}×{h} · seed {meta['seedBase']}\n"
+                 f"backtracks {gen['backtracks']} · {gen['elapsedMs']:.1f} ms", fontsize=9)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    return table
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("maps", nargs="+")
+    ap.add_argument("-o", "--out", required=True)
+    args = ap.parse_args()
+    docs = [load(p) for p in args.maps]
+    fig, axes = plt.subplots(1, len(docs), figsize=(4.2 * len(docs), 5.3), squeeze=False)
+    table = None
+    for ax, doc in zip(axes[0], docs):
+        table = draw(ax, doc)
+    handles = [Patch(color=COLORS.get(t["name"], "#ff00ff"), label=LABELS_PT.get(t["name"], t["name"])) for t in table]
+    handles += [plt.Line2D([], [], marker="o", ls="", markerfacecolor="#ffdd00", markeredgecolor="black", label="spawn"),
+                plt.Line2D([], [], marker="*", ls="", markersize=11, markerfacecolor="#ff3b30", markeredgecolor="black",
+                           label="objetivo")]
+    fig.legend(handles=handles, loc="lower center", ncol=6, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.1, 1, 0.97))
+    fig.savefig(args.out, dpi=160)
+
+
+if __name__ == "__main__":
+    main()

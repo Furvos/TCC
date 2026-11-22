@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "name": "hybrid-10",
+  "description": "Tileset aprovado na Fase 0 (SPEC 1, D-003, D-008). Adjacência simétrica e igual nas 4 direções. Pode ser ajustado uma única vez após o benchmark da Fase 1.",
+  "tiles": [
+    { "id": 0, "name": "grass",    "category": "plain",  "navigable": true,  "baseHeight": 0.0,   "weight": 30 },
+    { "id": 1, "name": "forest",   "category": "plain",  "navigable": true,  "baseHeight": 0.1,   "weight": 18 },
+    { "id": 2, "name": "hill",     "category": "relief", "navigable": true,  "baseHeight": 0.5,   "weight": 10 },
+    { "id": 3, "name": "mountain", "category": "relief", "navigable": false, "baseHeight": 1.5,   "weight": 8 },
+    { "id": 4, "name": "river",    "category": "water",  "navigable": false, "baseHeight": -0.2,  "weight": 6 },
+    { "id": 5, "name": "lake",     "category": "water",  "navigable": false, "baseHeight": -0.4,  "weight": 6 },
+    { "id": 6, "name": "sand",     "category": "shore",  "navigable": true,  "baseHeight": -0.05, "weight": 6 },
+    { "id": 7, "name": "path",     "category": "road",   "navigable": true,  "baseHeight": 0.0,   "weight": 12 },
+    { "id": 8, "name": "bridge",   "category": "road",   "navigable": true,  "baseHeight": 0.05,  "weight": 1 },
+    { "id": 9, "name": "border",   "category": "border", "navigable": false, "baseHeight": 0.0,   "weight": 0 }
+  ],
+  "adjacency": {
+    "mode": "symmetric-all-directions",
+    "pairs": [
+      ["grass", "grass"], ["grass", "forest"], ["grass", "hill"], ["grass", "river"], ["grass", "sand"],
+      ["grass", "path"], ["grass", "bridge"], ["grass", "border"],
+      ["forest", "forest"], ["forest", "hill"], ["forest", "river"], ["forest", "path"], ["forest", "border"],
+      ["hill", "hill"], ["hill", "mountain"], ["hill", "path"], ["hill", "border"],
+      ["mountain", "mountain"], ["mountain", "border"],
+      ["river", "river"], ["river", "lake"], ["river", "bridge"], ["river", "border"],
+      ["lake", "lake"], ["lake", "sand"], ["lake", "border"],
+      ["sand", "sand"], ["sand", "path"], ["sand", "border"],
+      ["path", "path"], ["path", "bridge"], ["path", "border"],
+      ["bridge", "border"],
+      ["border", "border"]
+    ]
+  }
+}

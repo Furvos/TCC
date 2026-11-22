@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Substituto mínimo do xUnit (Fact, Theory/InlineData, Assert e um runner) para compilar e rodar
+    os testes sem acesso ao NuGet. Usado só com -p:UseXunitShim=true. Com NuGet disponível,
+    os testes usam o xUnit real (dotnet test).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Xunit</RootNamespace>
+  </PropertyGroup>
+</Project>

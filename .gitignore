@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+/results/
+__pycache__/
+viewer-unity/Library/
+viewer-unity/Temp/
+viewer-unity/Logs/
+viewer-unity/UserSettings/
+/_to_delete/

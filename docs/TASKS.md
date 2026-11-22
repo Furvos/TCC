@@ -1,6 +1,6 @@
 # TASKS
 
-Última atualização: 2026-11-22 (decisão 5 e D-016 aprovadas).
+Última atualização: 2026-11-22 (Fase 1 implementada; aguardando portão).
 
 ## Trilha principal
 
@@ -12,9 +12,14 @@
 | 0 | Decisão 4 — função de qualidade | aprovado (D-016 Manhattan confirmada) | |
 | 0 | Decisão 5 — tamanhos de mapa | aprovado (D-017: 32×32 e 64×64; ≥256×256 na Fase 8) | |
 | 0 | Decisão 6 — orçamento | pendente | benchmark da Fase 1 |
-| 0 | Portão: SPEC aprovada (exceto orçamento, que fecha após a Fase 1) | aguardando ok | Nícolas |
-| 1 | Estrutura do repositório na raiz (`/src`, `/tests`, `/configs`, `/samples`, `/analysis`, `/viewer-unity`) | não iniciada | portão da Fase 0 |
-| 1 | Núcleo WFC reescrito (`Wfc.Core`), formato de mapa, testes, benchmark | não iniciada | portão da Fase 0 |
+| 0 | Portão: SPEC aprovada (exceto orçamento, que fecha após a Fase 1) | aprovado (22/11) | |
+| 1 | Estrutura do repositório na raiz | feito | |
+| 1 | `Wfc.Core` (PCG32, tileset, layout, solver com backtracking, pesos por célula) | feito | |
+| 1 | Testes obrigatórios (24 testes, todos verdes no substituto do xUnit) | feito | rodar `dotnet test` no Windows |
+| 1 | Formato de mapa v1, JSON Schema, `/samples`, prévia PNG | feito | |
+| 1 | Benchmark (`docs/BENCHMARK_FASE1.md`) | feito na nuvem | repetir no Windows |
+| 1 | Decisão: tileset sem contradições → métrica de backtracking e `V_wfc` | aguardando | Nícolas |
+| 1 | Portão da Fase 1 | aguardando | Nícolas |
 | 2 | Avaliação (`Wfc.Evaluation`) | não iniciada | Fase 1 |
 | 3 | Baselines G1 e G2; lote de calibração das violações | não iniciada | Fase 2 |
 | 4 | Base evolutiva (`Wfc.Evolution`) | não iniciada | Fase 3 |
@@ -35,7 +40,8 @@
 | Item | Status | Bloqueio |
 |---|---|---|
 | Repositório `Furvos/TCC` com `docs/` versionado | pendente | push destes arquivos |
-| Ambiente .NET para compilar e medir | pendente | o shell do computador antigo não tinha .NET; benchmarks oficiais devem rodar na máquina do Nícolas |
+| Ambiente .NET para compilar e medir | parcial | SDK 8 instalado na nuvem do Claude (sem NuGet). Benchmarks oficiais e `dotnet test` com xUnit real: no Windows do Nícolas |
+| Primeiro commit no repositório | pendente | aprovação do Nícolas |
 
 ## Pesquisa bibliográfica (paralela)
 

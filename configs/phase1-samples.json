@@ -1,0 +1,9 @@
+{
+  "name": "phase1-samples",
+  "tileset": "configs/tileset.json",
+  "sizes": [32, 64],
+  "seeds": [1, 2, 3],
+  "outDir": "samples",
+  "solver": { "maxBacktracksPerAttempt": 1000, "maxRestarts": 4 },
+  "anchors": { "oppositeHalves": true, "minDistance": null }
+}

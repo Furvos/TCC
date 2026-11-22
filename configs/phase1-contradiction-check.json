@@ -1,0 +1,10 @@
+{
+  "name": "phase1-contradiction-check",
+  "tileset": "configs/tileset.json",
+  "sizes": [32, 64],
+  "seedStart": 2000000,
+  "seedCount": 10000,
+  "warmupCount": 30,
+  "solver": { "maxBacktracksPerAttempt": 1000, "maxRestarts": 4 },
+  "anchors": { "oppositeHalves": true, "minDistance": null }
+}

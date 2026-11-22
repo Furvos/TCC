@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Núcleo do WFC. netstandard2.1 e sem dependências externas: compatível com Unity. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Wfc.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -119,7 +119,7 @@ Justificativa:
 - 128×128 (16× as células de um 32×32) foi descartado: com orçamento comparável ao do artigo, 30 runs por grupo não caberiam no prazo do TCC.
 - Projeção a confirmar na Fase 1 (não é medição): se a meta de ≤ 20 ms por mapa 32×32 for atingida, 300 mil gerações de WFC levam ~100 min por run; o 64×64 deve custar de 4× a 5× mais por mapa. O orçamento (seção 6) pode ser diferente por tamanho, desde que seja o mesmo entre os grupos.
 
-## 6. Orçamento — pendente
+## 6. Orçamento — pendente (depois da decisão sobre backtracking; ver DECISIONS, pendentes)
 
 Medido em número de gerações de WFC (não em épocas), igual para G2, G3 e G4. Valor proposto a partir do benchmark da Fase 1. Referência do artigo: 6 mil épocas × 50 = 300 mil gerações em mapas 15×15.
 
