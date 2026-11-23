@@ -16,7 +16,7 @@
 | 1 — Núcleo WFC | `fase-1-wfc/` | concluída (22/11) | WFC novo: ~1 ms por mapa 32×32 (o antigo levava 2,8 s), determinístico entre Linux e Windows. |
 | 2 — Avaliação | `fase-2-avaliacao/` | concluída (23/11) | O "juiz" dos mapas; o WFC puro gera 0% de factíveis, e os pilotos do GA revelaram atalhos que levaram a regras melhores. |
 | 3 — Baselines G1 e G2 | `fase-3-baselines/` | concluída no 32×32 (23/11); G2 64×64 depois da Fase 5 | Calibração congelada; G1 oficial; G2 32×32: 0 factíveis em 9 milhões de mapas. G2 64×64 depois da Fase 5. |
-| 4 — Base evolutiva | `fase-4-evolucao/` | em andamento | GA do Genetic-WFC testado; teste de sanidade contra o G2. |
+| 4 — Base evolutiva | `fase-4-evolucao/` | aguardando portão | GA do Genetic-WFC testado; no mesmo orçamento, 7 de 10 execuções chegam a factível, contra 0 de 10 do G2. |
 | 5 — FI-2Pop-WFC (G3) | — | não iniciada | |
 | 6 — Experimentos e estatística | — | não iniciada | |
 

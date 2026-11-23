@@ -77,6 +77,8 @@ Para a Discussão (*specification gaming*): a cada brecha fechada, o algoritmo g
 
 Para a Metodologia (escala das violações): com a soma das violações brutas, a D-034 piorou a busca (0 de 5 factíveis), porque uma ponta solta no meio do mapa custava até 15 e cada célula de rio rendia 1 de presença. Com a normalização prevista na especificação (percentil 95 do G1; D-012), o mesmo GA chegou a factível em 3 de 5 execuções dentro de 300 mil gerações, com rios de 17 a 23 células indo de borda a borda pelo interior. A normalização não é cosmética: ela define o equilíbrio entre as restrições na população infactível.
 
+Para os Resultados (teste de sanidade da Fase 4): nas mesmas 10 seeds e com o mesmo orçamento de 300 mil gerações de WFC no 32×32, o GA de uma população (o papel da população infactível do FI-2Pop) chegou a mapa factível em 7 de 10 execuções, com soma normalizada final média de 0,006; o WFC best-of-N (G2) não chegou em nenhuma, e estacionou em 0,746. O GA começa pior que o WFC puro (cromossomos aleatórios com boost forte) e o ultrapassa antes de 10 mil gerações. Detalhes em `docs/fase-4-evolucao/SANIDADE.md`.
+
 ### Função de qualidade
 
 | ID | Tipo | Decisão | Alternativa deixada de lado | Motivo |

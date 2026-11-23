@@ -52,7 +52,8 @@
 | 4 | Base evolutiva (`Wfc.Evolution`): cromossomo, operadores, GA do artigo | feito (usado nos pilotos da Fase 2) | |
 | 4 | Testes unitários do GA (8 testes) | feito | |
 | 4 | Curva do G2 e `analysis/plot_curves.py` | feito | |
-| 4 | Teste de sanidade adaptado (D-038): GA × G2, 10 seeds, 300 mil | em andamento | |
+| 4 | Teste de sanidade adaptado (D-038): GA 7 de 10 factíveis, G2 0 de 10 | feito | |
+| 4 | Portão da Fase 4 | aguardando ok | Nícolas |
 | 5 | FI-2Pop-WFC (G3) | não iniciada | Fase 4 |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
