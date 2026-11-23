@@ -57,7 +57,8 @@
 | 5 | Tamanho e reprodução das duas populações (D-039) | aprovado | |
 | 5 | Desempate na população infactível | pendente | Nícolas |
 | 5 | Implementação do FI-2Pop (`Fi2PopWfc`) + 6 testes; G3 no runner com dinâmica populacional | feito | |
-| 5 | Piloto do FI-2Pop no 64×64 → orçamento do 64×64 (D-037) | em andamento | |
+| 5 | Piloto do FI-2Pop no 64×64 (`docs/fase-5-fi2pop/PILOTO_64.md`): nenhum factível em 300 mil; uma seed a 0,017 | feito | |
+| 5 | Decisão: orçamento do 64×64 | pendente | Nícolas |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |
