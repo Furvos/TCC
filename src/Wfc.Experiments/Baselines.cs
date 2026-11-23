@@ -21,7 +21,7 @@ namespace Wfc.Experiments
     public sealed class ExperimentConfig
     {
         public string Name { get; set; } = "";
-        /// <summary>G1 (WFC, 1 geração por seed) ou G2 (WFC best-of-N, N = BudgetGenerations).</summary>
+        /// <summary>G1 (WFC, 1 geração por seed), G2 (WFC best-of-N, N = BudgetGenerations) ou G3 (FI-2Pop-WFC).</summary>
         public string Group { get; set; } = "G1";
         public string Tileset { get; set; } = "configs/tileset.json";
         public string Normalization { get; set; } = "configs/normalization.json";
@@ -37,6 +37,11 @@ namespace Wfc.Experiments
         public long CurveEvery { get; set; } = 5000;
         public SolverConfig Solver { get; set; } = new SolverConfig();
         public AnchorConfig Anchors { get; set; } = new AnchorConfig();
+        /// <summary>G3: parâmetros do GA (padrões do artigo, D-030) e opções do FI-2Pop.</summary>
+        public Wfc.Evolution.GaParameters Ga { get; set; } = new Wfc.Evolution.GaParameters();
+        public Wfc.Evolution.Fi2PopOptions Fi2Pop { get; set; } = new Wfc.Evolution.Fi2PopOptions();
+        /// <summary>G3: grava a dinâmica populacional a cada este número de épocas.</summary>
+        public int DynamicsEvery { get; set; } = 20;
 
         public static ExperimentConfig Load(string path) =>
             JsonSerializer.Deserialize<ExperimentConfig>(File.ReadAllText(path),
@@ -87,6 +92,8 @@ namespace Wfc.Experiments
         public MapLayout Layout = null!;
         /// <summary>(gerações, melhor soma normalizada até aqui, factíveis até aqui).</summary>
         public List<(long gen, double bestSum, int feasible)> Curve = new List<(long, double, int)>();
+        /// <summary>G3: dinâmica populacional por época.</summary>
+        public List<Wfc.Evolution.Fi2PopEpochLog> Dynamics = new List<Wfc.Evolution.Fi2PopEpochLog>();
     }
 
     public static class Baselines
@@ -112,6 +119,7 @@ namespace Wfc.Experiments
             var evaluator = new MapEvaluator(roles, layout.Width, layout.Height) { Normalization = norm };
             var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts };
 
+            if (group == "G3") return RunFi2Pop(tileset, roles, layout, size, seedBase, budget, norm, config);
             long n = group == "G1" ? 1 : budget;
             var run = new RunResult { Group = group, Size = size, SeedBase = seedBase, Layout = layout };
             var wall = Stopwatch.StartNew();
@@ -154,6 +162,53 @@ namespace Wfc.Experiments
             return run;
         }
 
+        /// <summary>G3: FI-2Pop-WFC com seed do WFC = seed do GA = seed-base.</summary>
+        private static RunResult RunFi2Pop(Tileset tileset, TileRoles roles, MapLayout layout, int size, ulong seedBase, long budget,
+                                           ViolationNormalization norm, ExperimentConfig config)
+        {
+            var p = config.Ga;
+            p.Wfc = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts };
+            var fi = new Wfc.Evolution.Fi2PopWfc(tileset, roles, layout, seedBase, seedBase, p, norm, PresenceRequirement.Default(size), config.Fi2Pop);
+            var run = new RunResult { Group = "G3", Size = size, SeedBase = seedBase, Layout = layout };
+            var wall = Stopwatch.StartNew();
+            fi.Initialize();
+            void Point()
+            {
+                var b = fi.Best;
+                run.Curve.Add((fi.Generations, b.Evaluation.Feasible ? 0.0 : b.Evaluation.ViolationSum, fi.Feasible.Count));
+            }
+            Point();
+            run.Dynamics.Add(fi.Log[0]);
+            long nextCurve = config.CurveEvery;
+            while (fi.Generations + p.PopMin <= budget)
+            {
+                fi.Step();
+                if (fi.Epoch % Math.Max(1, config.DynamicsEvery) == 0) run.Dynamics.Add(fi.Log[fi.Log.Count - 1]);
+                if (config.CurveEvery > 0 && fi.Generations >= nextCurve)
+                {
+                    Point();
+                    nextCurve += config.CurveEvery;
+                }
+            }
+            Point();
+            if (run.Dynamics[run.Dynamics.Count - 1] != fi.Log[fi.Log.Count - 1]) run.Dynamics.Add(fi.Log[fi.Log.Count - 1]);
+            wall.Stop();
+
+            var best = fi.Best;
+            run.Generations = fi.Generations;
+            run.WallSeconds = wall.Elapsed.TotalSeconds;
+            run.MeanWfcMs = double.NaN;
+            run.MeanEvalMs = double.NaN;
+            run.FeasibleCount = (int)Math.Min(int.MaxValue, fi.FeasibleGenerated);
+            run.FirstFeasibleAt = fi.FirstFeasible?.Birth ?? -1;
+            run.Tiles = best.Tiles;
+            run.ResultWfcSeed = seedBase;
+            run.ResultIndex = best.Birth;
+            run.Eval = best.Evaluation;
+            if (run.Tiles != null) run.TileEntropy = SetMetrics.TileEntropy(run.Tiles, layout.Width, layout.Height, tileset.Count);
+            return run;
+        }
+
         /// <summary>Critério do G2: factível vence infactível; entre factíveis, maior qualidade; entre infactíveis, menor soma normalizada. Empate: o mais antigo.</summary>
         public static bool Better(MapEvaluation a, MapEvaluation b)
         {
@@ -164,7 +219,7 @@ namespace Wfc.Experiments
         public static int Run(string root, string configPath)
         {
             var config = ExperimentConfig.Load(configPath);
-            if (config.Group != "G1" && config.Group != "G2") throw new InvalidDataException($"Grupo não suportado aqui: {config.Group}");
+            if (config.Group != "G1" && config.Group != "G2" && config.Group != "G3") throw new InvalidDataException($"Grupo não suportado: {config.Group}");
             var tileset = TilesetLoader.LoadFile(Path.Combine(root, config.Tileset), out string tilesetName);
             var roles = new TileRoles(tileset);
             string outDir = Path.Combine(root, "results", config.Name);
@@ -202,6 +257,20 @@ namespace Wfc.Experiments
                           .Append(sum.ToString("R", CultureInfo.InvariantCulture)).Append(',').Append(feas).AppendLine();
                 File.WriteAllText(Path.Combine(outDir, "curve.csv"), cs.ToString());
             }
+            if (ordered.Any(r => r.Dynamics.Count > 0))
+            {
+                string F(double v) => double.IsNaN(v) ? "" : v.ToString("R", CultureInfo.InvariantCulture);
+                var ds = new StringBuilder("size,seedBase,epoch,generations,feasibleSize,infeasibleSize,feasibleBest,feasibleMean,infeasibleBest,infeasibleMean," +
+                                           "childrenFromFeasible,childrenFromInfeasible,migrationsFeasibleToInfeasible,migrationsInfeasibleToFeasible\n");
+                foreach (var r in ordered)
+                    foreach (var d in r.Dynamics)
+                        ds.Append(r.Size).Append(',').Append(r.SeedBase).Append(',').Append(d.Epoch).Append(',').Append(d.Generations).Append(',')
+                          .Append(d.FeasibleSize).Append(',').Append(d.InfeasibleSize).Append(',').Append(F(d.FeasibleBest)).Append(',')
+                          .Append(F(d.FeasibleMean)).Append(',').Append(F(d.InfeasibleBest)).Append(',').Append(F(d.InfeasibleMean)).Append(',')
+                          .Append(d.ChildrenFromFeasible).Append(',').Append(d.ChildrenFromInfeasible).Append(',')
+                          .Append(d.MigrationsFeasibleToInfeasible).Append(',').Append(d.MigrationsInfeasibleToFeasible).AppendLine();
+                File.WriteAllText(Path.Combine(outDir, "dynamics.csv"), ds.ToString());
+            }
             if (config.SaveMaps)
             {
                 foreach (var r in ordered)
@@ -227,6 +296,8 @@ namespace Wfc.Experiments
                 parallelism = config.Parallelism,
                 seeds = new { start = config.SeedStart, count = config.SeedCount },
                 budgetGenerations = config.Group == "G1" ? null : config.BudgetGenerations,
+                ga = config.Group == "G3" ? config.Ga : null,
+                fi2pop = config.Group == "G3" ? config.Fi2Pop : null,
                 totalWallSeconds = total.Elapsed.TotalSeconds,
                 results = perSize,
             };

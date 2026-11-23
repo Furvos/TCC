@@ -2,6 +2,12 @@
 
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
+## 2026-11-23 — Fase 5: FI-2Pop
+
+- `src/Wfc.Evolution/Fi2PopWfc.cs`: FI-2Pop-WFC (D-039), com log de dinâmica populacional por época. Opção `Fi2PopOptions.InfeasibleQualityTieBreak` (padrão 0) aguardando decisão.
+- Runner `run` aceita `group: "G3"`; grava `dynamics.csv` além de `runs.csv`, `curve.csv` e `maps/`.
+- `tests/Wfc.Evolution.Tests/Fi2PopTests.cs`: 6 testes (roteamento, divisão 25/25, populações não esvaziam, elitismo por população, migrações, determinismo).
+
 ## 2026-11-23 — Teto da normalização (D-036) e pastas por fase
 
 - Normalização sem teto: cada violação normalizada = bruta ÷ divisor, sem limite em 1. `ViolationSum` ≥ 0; WFC falho → soma +∞ (antes: 1 em cada violação). Opção `Cap` mantida só para reproduzir pilotos antigos (`configs/fase-2/pilot-normalized-32.json` fixa `"cap": true`).

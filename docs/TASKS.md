@@ -53,8 +53,11 @@
 | 4 | Testes unitários do GA (8 testes) | feito | |
 | 4 | Curva do G2 e `analysis/plot_curves.py` | feito | |
 | 4 | Teste de sanidade adaptado (D-038): GA 7 de 10 factíveis, G2 0 de 10 | feito | |
-| 4 | Portão da Fase 4 | aguardando ok | Nícolas |
-| 5 | FI-2Pop-WFC (G3) | não iniciada | Fase 4 |
+| 4 | Portão da Fase 4 | aprovado (23/11) | |
+| 5 | Tamanho e reprodução das duas populações (D-039) | aprovado | |
+| 5 | Desempate na população infactível | pendente | Nícolas |
+| 5 | Implementação do FI-2Pop (`Fi2PopWfc`) + 6 testes; G3 no runner com dinâmica populacional | feito | |
+| 5 | Piloto do FI-2Pop no 64×64 → orçamento do 64×64 (D-037) | em andamento | |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |
