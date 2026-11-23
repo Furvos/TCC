@@ -155,3 +155,12 @@ Métricas comparadas entre os grupos na Fase 6:
 | Tempo de processamento | Tempo por geração de WFC e por run. |
 
 O **custo de backtracking** (contradições, backtracks e recomeços) continua registrado em cada mapa, mas é **resultado descritivo**, não métrica comparada: na Fase 1 foi zero em 21 000 mapas com o tileset aprovado (D-026, `docs/fase-1-wfc/BENCHMARK.md`).
+
+## 9. FI-2Pop (G3) — aprovado
+
+- Duas populações (Tamanho e reprodução das duas populações, D-039): **factível**, fitness = qualidade (seção 4); **infactível**, fitness = −soma das violações normalizadas (seção 3.1), sem desempate pela qualidade (D-040).
+- Por época, 50 filhos no total: 25 de cada população quando as duas existem; 50 da não vazia quando uma está vazia (no início, a factível costuma estar vazia).
+- Seleção por torneio e reprodução (crossover 2D, mutação) dentro de cada população. Cada filho é gerado pelo WFC com boost, avaliado, re-encodado e **roteado pela factibilidade** (migração natural).
+- Cada população nova = filhos que chegaram a ela + 10 melhores dela mesma, limitada a 60. Uma população não vazia nunca esvazia.
+- Parâmetros do GA e seed do WFC como no Genetic-WFC (D-030). Mapa entregue: melhor factível por qualidade; sem factível, menor soma de violações (mesmo critério do G2).
+

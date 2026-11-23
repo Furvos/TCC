@@ -55,7 +55,7 @@
 | 4 | Teste de sanidade adaptado (D-038): GA 7 de 10 factíveis, G2 0 de 10 | feito | |
 | 4 | Portão da Fase 4 | aprovado (23/11) | |
 | 5 | Tamanho e reprodução das duas populações (D-039) | aprovado | |
-| 5 | Desempate na população infactível | pendente | Nícolas |
+| 5 | Desempate na população infactível (D-040): sem desempate | aprovado | |
 | 5 | Implementação do FI-2Pop (`Fi2PopWfc`) + 6 testes; G3 no runner com dinâmica populacional | feito | |
 | 5 | Piloto do FI-2Pop no 64×64 (`docs/fase-5-fi2pop/PILOTO_64.md`): nenhum factível em 300 mil; uma seed a 0,017 | feito | |
 | 5 | Decisão: orçamento do 64×64 | pendente | Nícolas |

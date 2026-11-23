@@ -26,7 +26,7 @@ O foco saiu de uma RNN como planejadora do mapa e passou para o FI-2Pop, depois 
 
 ## Decisões por tema
 
-Vinte e sete decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
+Vinte e oito decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
 
 ### Grupos experimentais
 
@@ -35,6 +35,7 @@ Vinte e sete decisões registradas neste documento até 22/11/2026: tileset, spa
 | D-001 | P | G1 WFC, G2 WFC best-of-N e G3 FI-2Pop-WFC obrigatórios; G4 GA-WFC Penalizado opcional | Penalizado como grupo obrigatório (documento de contexto) | O prompt de coordenação é mais recente. Se G4 não rodar, a hipótese precisa ser reescrita: a comparação passa a ser contra o WFC com mesmo orçamento |
 | D-002 | P | G4 mantém o WFC ligado; só a estratégia de restrições muda em relação ao G3 | Replicar o "GA Only Penalized" do artigo, que desliga o WFC | Isola o efeito do FI-2Pop. O texto não pode chamar o G4 de réplica |
 | D-039 · Tamanho e reprodução das duas populações | P | FI-2Pop: 50 filhos por época no total, 25/25 quando as duas populações existem (50 da não vazia quando uma está vazia). Cada população nova = filhos que chegaram + 10 melhores dela mesma, até 60. Uma população não vazia nunca esvazia | (B) Filhos proporcionais ao tamanho; (C) Duas populações fixas de 60 | Mantém o Algoritmo 1 do artigo dentro de cada população; a factível trabalha desde o primeiro mapa factível, mesmo pequena |
+| D-040 · Desempate na população infactível | P | Sem desempate: fitness da população infactível = −soma das violações normalizadas | (B) −soma + 0,01 × qualidade parcial; (C) Desempate só entre somas iguais | A qualidade é definida só para factíveis e a separação dos objetivos caracteriza o FI-2Pop; mantém limpa a comparação com o G4 |
 
 O G2 existe para separar o ganho de "gerar muitos e filtrar" do ganho da busca guiada. No artigo, o equivalente (WFC Only, melhor de 300 mil) estabiliza cedo e perde em novelty.
 
