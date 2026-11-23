@@ -1,0 +1,37 @@
+{
+  "name": "phase6-g3-32",
+  "group": "G3",
+  "tileset": "configs/tileset.json",
+  "normalization": "configs/normalization.json",
+  "sizes": [
+    32
+  ],
+  "seedStart": 10000001,
+  "seedCount": 30,
+  "parallelism": 4,
+  "saveMaps": true,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "curveEvery": 5000,
+  "budgetGenerations": {
+    "32": 300000
+  },
+  "ga": {
+    "popMin": 50,
+    "popMax": 60,
+    "crossoverProbability": 0.75,
+    "mutationProbability": 0.04,
+    "tournamentSize": 2,
+    "boostFactor": 1000
+  },
+  "fi2pop": {
+    "infeasibleQualityTieBreak": 0
+  },
+  "dynamicsEvery": 20
+}

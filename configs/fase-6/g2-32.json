@@ -1,0 +1,25 @@
+{
+  "name": "phase6-g2-32",
+  "group": "G2",
+  "tileset": "configs/tileset.json",
+  "normalization": "configs/normalization.json",
+  "sizes": [
+    32
+  ],
+  "seedStart": 10000001,
+  "seedCount": 30,
+  "parallelism": 4,
+  "saveMaps": true,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "curveEvery": 5000,
+  "budgetGenerations": {
+    "32": 300000
+  }
+}

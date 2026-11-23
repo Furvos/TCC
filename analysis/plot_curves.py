@@ -55,14 +55,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ga", required=True)
     ap.add_argument("--g2", required=True)
+    ap.add_argument("--g3", default="", help="curve.csv do comando run para o G3 (mesmo formato do G2)")
     ap.add_argument("--budget", type=int, default=300_000)
     ap.add_argument("-o", "--out", required=True)
     args = ap.parse_args()
 
     ga, g2 = load_ga(args.ga), load_g2(args.g2)
+    g3 = load_g2(args.g3) if args.g3 else None
     grid = np.linspace(5_000, args.budget, 60).astype(int)
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
-    for name, runs, color in (("GA de uma população", ga, "#1f6fb4"), ("G2 (WFC best-of-N)", g2, "#c0392b")):
+    series = [("GA de uma população", ga, "#1f6fb4"), ("G2 (WFC best-of-N)", g2, "#c0392b")]
+    if g3:
+        series.append(("G3 (FI-2Pop)", g3, "#1a7f4b"))
+    for name, runs, color in series:
         q1, med, q3, _ = band(runs, grid)
         ax.plot(grid, med, color=color, lw=2, label=f"{name} — mediana (n = {len(runs)})")
         ax.fill_between(grid, q1, q3, color=color, alpha=0.18, lw=0, label=f"{name} — quartis 1 a 3")
@@ -77,11 +82,13 @@ def main():
     fig.tight_layout()
     fig.savefig(args.out, dpi=160)
 
-    print("gerações | GA mediana [Q1–Q3] | G2 mediana [Q1–Q3]")
+    print("gerações | " + " | ".join(f"{n} mediana [Q1–Q3]" for n, _, _ in series))
     for g in (5_000, 50_000, 100_000, 150_000, 200_000, 250_000, args.budget):
-        a = band(ga, [g])
-        b = band(g2, [g])
-        print(f"{g:>8} | {a[1][0]:.3f} [{a[0][0]:.3f}–{a[2][0]:.3f}] | {b[1][0]:.3f} [{b[0][0]:.3f}–{b[2][0]:.3f}]")
+        cells = []
+        for _, runs, _ in series:
+            b = band(runs, [g])
+            cells.append(f"{b[1][0]:.3f} [{b[0][0]:.3f}–{b[2][0]:.3f}]")
+        print(f"{g:>8} | " + " | ".join(cells))
 
 
 if __name__ == "__main__":
