@@ -2,6 +2,30 @@
 
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
+## 2026-11-23 — Calibração provisória e piloto normalizado
+
+- `configs/calibration-provisional.json` e `configs/pilot-normalized-32.json`. O comando `pilot` aceita `normalization` (divisores da SPEC 3.1); com ela, fitness = −Σ violações normalizadas.
+
+## 2026-11-23 — Ponta solta graduada pela distância (D-034)
+
+- `V_river` (a) passa de "1 por ponta solta" para "células que faltam até a foz" (`RiverEndpointGap`). O número de pontas continua em `RiverBadEndpoints`. Saídas `violations` do formato de mapa ganham `riverBadEndpoints` e `riverEndpointGap` (sem mudança de schema).
+
+## 2026-11-23 — Rio como linha (D-033)
+
+- `V_river` (b) passa a cobrar todo componente sem forma de linha (anel ou bifurcação). Campo `RiverClosedLoops` renomeado para `RiverNotLine`.
+- Presença medida pelo maior rio em linha (`LongestRiverLine`), com comprimento sem células vizinhas de borda e lago. As opções experimentais `CountAnyRiver` e `ExcludeLakeAdjacent` foram removidas (a D-033 incorpora as duas).
+- Configs dos pilotos 2 a 5 removidas: dependiam de código que mudou. Para reproduzi-los, use o commit em que rodaram. Config nova: `configs/pilot-riverline-32.json`.
+
+## 2026-11-22 — Rio colado na borda (D-032)
+
+- Comprimento do rio na presença conta só células que não encostam na borda. Novos campos de avaliação: `LongestRiver` (qualquer rio). Opções experimentais `PresenceRequirement.CountAnyRiver` e `ExcludeLakeAdjacent`, desligadas por padrão, aguardando decisão.
+
+## 2026-11-22 — Factível por ausência (D-031)
+
+- Nova violação `V_presence` na definição de factibilidade (SPEC 3). Soma das violações normalizadas passa de [0, 3] para [0, 4]. Nenhum grupo experimental foi rodado ainda.
+- Formato de mapa v1 sem mudança de schema: `V_presence`, `N_presence`, `longestValidRiver` e `largestMountain` entram nos dicionários `violations` e `metrics`.
+- `src/Wfc.Evolution` (GA do Genetic-WFC) e comando `pilot` no runner. O piloto 1 (sem presença) rodou antes desta mudança; para reproduzi-lo, use o commit anterior.
+
 ## 2026-11-22 — Fase 2 (parcial)
 
 - `src/Wfc.Evaluation`: conectividade (BFS, A*), `V_conn` (BFS 0-1), `V_river`, `V_mountain`, `V_wfc`, normalização configurável, qualidade (SPEC 4), métricas de conjunto (Hamming, Jensen–Shannon de padrões 2×2, entropia).

@@ -65,8 +65,8 @@
     "config": "phase1-samples",
     "tileset": "hybrid-10",
     "commit": "uncommitted",
-    "generator": {"success": true, "failureReason": "None", "contradictions": 0, "backtracks": 0, "restarts": 0, "observations": 1006, "elapsedMs": 12.109},
-    "metrics": {"Q_reach": 0.9946524064171123, "Q_sinuosity": 0, "Q_variety": 1, "anchorDistance": 42, "connected": 1, "feasible": 0, "pathLength": 42},
-    "violations": {"N_conn": 0, "N_mountain": 1, "N_river": 1, "V_conn": 0, "V_mountain": 4, "V_river": 20, "V_wfc": 0, "sum": 2}
+    "generator": {"success": true, "failureReason": "None", "contradictions": 0, "backtracks": 0, "restarts": 0, "observations": 1006, "elapsedMs": 18.124},
+    "metrics": {"Q_reach": 0.9946524064171123, "Q_sinuosity": 0, "Q_variety": 1, "anchorDistance": 42, "connected": 1, "feasible": 0, "largestMountain": 4, "longestRiverLine": 3, "longestValidRiver": 0, "pathLength": 42},
+    "violations": {"N_conn": 0, "N_mountain": 1, "N_presence": 1, "N_river": 1, "V_conn": 0, "V_mountain": 4, "V_presence": 17, "V_river": 90, "V_wfc": 0, "riverBadEndpoints": 20, "riverEndpointGap": 90, "sum": 3}
   }
 }

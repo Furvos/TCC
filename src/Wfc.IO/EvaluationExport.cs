@@ -20,16 +20,26 @@ namespace Wfc.IO
             v["V_wfc"] = e.VWfc;
             v["V_conn"] = e.VConn;
             v["V_river"] = e.VRiver;
+            v["riverBadEndpoints"] = e.RiverBadEndpoints;
+            v["riverEndpointGap"] = e.RiverEndpointGap;
             v["V_mountain"] = e.VMountain;
+            v["V_presence"] = e.VPresence;
             v["N_conn"] = e.NConn;
             v["N_river"] = e.NRiver;
             v["N_mountain"] = e.NMountain;
+            v["N_presence"] = e.NPresence;
             v["sum"] = e.ViolationSum;
 
             var m = doc.Metadata.Metrics;
             m.Clear();
             m["feasible"] = e.Feasible ? 1 : 0;
             m["connected"] = e.HasPath ? 1 : 0;
+            if (!e.WfcFailed)
+            {
+                m["longestValidRiver"] = e.LongestValidRiver;
+                m["longestRiverLine"] = e.LongestRiverLine;
+                m["largestMountain"] = e.LargestMountain;
+            }
             if (e.HasPath)
             {
                 m["pathLength"] = e.PathLength;

@@ -13,8 +13,26 @@ namespace Wfc.Evaluation
         public double Conn { get; set; } = 1;
         public double River { get; set; } = 1;
         public double Mountain { get; set; } = 1;
+        public double Presence { get; set; } = 1;
 
         public static ViolationNormalization Identity => new ViolationNormalization();
+    }
+
+    /// <summary>
+    /// Exigência de presença de estruturas (Factível por ausência, D-031). Sem ela, um mapa sem rios e sem
+    /// montanhas seria factível por vacuidade. 0 desliga a exigência correspondente.
+    /// </summary>
+    public sealed class PresenceRequirement
+    {
+        /// <summary>Comprimento mínimo (células longe de borda e lago) do maior rio em linha. Padrão: metade da largura interna.</summary>
+        public int RiverMinLength { get; set; }
+        /// <summary>Tamanho mínimo (células) da maior cadeia de montanhas. Padrão: 8.</summary>
+        public int MountainMinSize { get; set; } = 8;
+
+        public static PresenceRequirement None => new PresenceRequirement { RiverMinLength = 0, MountainMinSize = 0 };
+
+        public static PresenceRequirement Default(int interiorWidth) =>
+            new PresenceRequirement { RiverMinLength = interiorWidth / 2, MountainMinSize = 8 };
     }
 
     /// <summary>Resultado da avaliação de um mapa (SPEC 3 e 4).</summary>
@@ -26,22 +44,47 @@ namespace Wfc.Evaluation
         public int VConn { get; internal set; }
         public int VRiver { get; internal set; }
         public int VMountain { get; internal set; }
+        /// <summary>
+        /// V_presence (D-031): células que faltam ao maior rio válido para chegar ao mínimo, mais células que faltam
+        /// à maior cadeia de montanhas.
+        /// </summary>
+        public int VPresence { get; internal set; }
 
-        /// <summary>Partes de V_river: extremidades inválidas, laços fechados, blocos 2×2.</summary>
+        /// <summary>
+        /// Comprimento do maior rio válido: linha de foz a foz (as duas pontas em lago ou borda), contando só as
+        /// células que não encostam em borda nem lago (D-032, D-033).
+        /// </summary>
+        public int LongestValidRiver { get; internal set; }
+        /// <summary>
+        /// Comprimento do maior rio em forma de linha, com ou sem pontas soltas (mesma contagem de células).
+        /// É a medida da presença (D-033): permite ao GA crescer o rio aos poucos; V_river cobra as pontas.
+        /// </summary>
+        public int LongestRiverLine { get; internal set; }
+        /// <summary>Maior componente de montanha (vizinhança de 4).</summary>
+        public int LargestMountain { get; internal set; }
+
+        /// <summary>Partes de V_river: extremidades inválidas, componentes sem forma de linha, blocos 2×2.</summary>
         public int RiverBadEndpoints { get; internal set; }
-        public int RiverClosedLoops { get; internal set; }
+        /// <summary>
+        /// Parte (a) de V_river (D-034): soma, sobre as pontas soltas, das células que faltam para cada uma encostar
+        /// num lago ou na borda (distância em vizinhança de 4 até a foz mais próxima, menos 1). Mínimo 1 por ponta.
+        /// </summary>
+        public int RiverEndpointGap { get; internal set; }
+        /// <summary>Componentes de rio em anel ou com bifurcação (sem contar os que têm bloco 2×2) (D-033).</summary>
+        public int RiverNotLine { get; internal set; }
         public int RiverBlocks2x2 { get; internal set; }
 
         // ---- Normalizadas (cada uma em [0, 1]) ----
         public double NConn { get; internal set; }
         public double NRiver { get; internal set; }
         public double NMountain { get; internal set; }
+        public double NPresence { get; internal set; }
 
-        /// <summary>Σ violações normalizadas (pesos iguais), entre 0 e 3. Fitness da população infactível = −ViolationSum.</summary>
-        public double ViolationSum => NConn + NRiver + NMountain;
+        /// <summary>Σ violações normalizadas (pesos iguais), entre 0 e 4. Fitness da população infactível = −ViolationSum.</summary>
+        public double ViolationSum => NConn + NRiver + NMountain + NPresence;
 
         /// <summary>Factível ⇔ todas as violações brutas são zero.</summary>
-        public bool Feasible => !WfcFailed && VConn == 0 && VRiver == 0 && VMountain == 0;
+        public bool Feasible => !WfcFailed && VConn == 0 && VRiver == 0 && VMountain == 0 && VPresence == 0;
 
         // ---- Conectividade ----
         public bool HasPath { get; internal set; }
@@ -85,6 +128,8 @@ namespace Wfc.Evaluation
         private readonly int[] _queue;
         private readonly int[] _mark;
         private readonly bool[] _flag;
+        private readonly bool[] _inBlock;
+        private readonly int[] _outletDist;
         private int _stamp;
         private readonly AStar _astar;
 
@@ -108,10 +153,16 @@ namespace Wfc.Evaluation
             _queue = new int[_n];
             _mark = new int[_n];
             _flag = new bool[_n];
+            _inBlock = new bool[_n];
+            _outletDist = new int[_n];
+            Presence = PresenceRequirement.Default(width - 2);
             _astar = new AStar(width, height, _nb);
         }
 
         public ViolationNormalization Normalization { get; set; } = ViolationNormalization.Identity;
+
+        /// <summary>Exigência de presença (D-031). Padrão: rio ≥ metade da largura interna (supõe borda de 1), montanha ≥ 8.</summary>
+        public PresenceRequirement Presence { get; set; }
 
         public int Width => _w;
         public int Height => _h;
@@ -126,8 +177,8 @@ namespace Wfc.Evaluation
             if (tiles == null)
             {
                 e.WfcFailed = true;
-                e.VConn = e.VRiver = e.VMountain = -1;
-                e.NConn = e.NRiver = e.NMountain = 1;
+                e.VConn = e.VRiver = e.VMountain = e.VPresence = -1;
+                e.NConn = e.NRiver = e.NMountain = e.NPresence = 1;
                 return e;
             }
             if (tiles.Length != _n) throw new ArgumentException("Grade com tamanho diferente do avaliador.", nameof(tiles));
@@ -137,8 +188,13 @@ namespace Wfc.Evaluation
             ConnViolation(tiles, s, g, e);
             Rivers(tiles, e);
             Mountains(tiles, e);
+            // Presença medida pelo maior rio em linha (D-033); factível exige V_river = 0, então nesse caso
+            // o maior rio em linha é também um rio válido de foz a foz.
+            e.VPresence = System.Math.Max(0, Presence.RiverMinLength - e.LongestRiverLine)
+                        + System.Math.Max(0, Presence.MountainMinSize - e.LargestMountain);
 
             e.NConn = Normalize(e.VConn, Normalization.Conn);
+            e.NPresence = Normalize(e.VPresence, Normalization.Presence);
             e.NRiver = Normalize(e.VRiver, Normalization.River);
             e.NMountain = Normalize(e.VMountain, Normalization.Mountain);
 
@@ -256,30 +312,52 @@ namespace Wfc.Evaluation
         // ------------------------------------------------------------------ rios
 
         /// <summary>
-        /// V_river = (a) extremidades que não encostam em lake nem border + (b) componentes sem extremidade
-        /// e sem contato com lake/border (laços) + (c) blocos 2×2 só de river. Vizinhança de 4.
+        /// V_river (D-011, estendida pelas D-033 e D-034) = (a) para cada extremidade que não encosta em lake nem
+        /// border, as células que faltam para encostar (distância até a foz mais próxima − 1; D-034)
+        /// + (b) componentes que não têm forma de linha (anel ou bifurcação), exceto os já cobrados em (c)
+        /// + (c) blocos 2×2 só de river. Vizinhança de 4.
         /// Extremidade = célula river com no máximo 1 vizinha river (célula isolada = 1 extremidade).
+        /// Linha = componente sem célula com 3+ vizinhas river e com ao menos uma extremidade (sem anel).
+        /// Comprimento de um rio (presença) = células do componente que não encostam em border nem lake.
         /// </summary>
         private void Rivers(int[] tiles, MapEvaluation e)
         {
             bool[] river = _roles.IsRiver, lake = _roles.IsLake, border = _roles.IsBorder;
             int stamp = NextStamp();
             Array.Clear(_flag, 0, _n); // células já reportadas
-            int badEnds = 0, loops = 0, blocks = 0;
+            Array.Clear(_inBlock, 0, _n);
+            int badEnds = 0, gap = 0, notLine = 0, blocks = 0, longestValid = 0, longestLine = 0;
+            OutletDistances(tiles);
+
+            // (c) blocos 2×2 primeiro, para saber quais componentes contêm bloco.
+            for (int y = 0; y + 1 < _h; y++)
+            for (int x = 0; x + 1 < _w; x++)
+            {
+                int c = y * _w + x;
+                if (river[tiles[c]] && river[tiles[c + 1]] && river[tiles[c + _w]] && river[tiles[c + _w + 1]])
+                {
+                    blocks++;
+                    foreach (int b in new[] { c, c + 1, c + _w, c + _w + 1 })
+                    {
+                        _inBlock[b] = true;
+                        Report(b, e.RiverCells);
+                    }
+                }
+            }
 
             for (int start = 0; start < _n; start++)
             {
                 if (!river[tiles[start]] || _mark[start] == stamp) continue;
 
-                // Componente por BFS.
                 int head = 0, tail = 0;
                 _mark[start] = stamp;
                 _queue[tail++] = start;
-                int endpoints = 0;
-                bool touchesOutlet = false;
+                int endpoints = 0, componentBadEnds = 0, length = 0;
+                bool hasBlock = false, branches = false;
                 while (head < tail)
                 {
                     int c = _queue[head++];
+                    if (_inBlock[c]) hasBlock = true;
                     int riverNeighbors = 0;
                     bool outlet = false;
                     for (int d = 0; d < 4; d++)
@@ -301,43 +379,75 @@ namespace Wfc.Evaluation
                             outlet = true;
                         }
                     }
-                    if (outlet) touchesOutlet = true;
+                    if (!outlet) length++;             // corpo do rio: longe de borda e lago
+                    if (riverNeighbors >= 3) branches = true;
                     if (riverNeighbors <= 1)
                     {
                         endpoints++;
                         if (!outlet)
                         {
-                            badEnds++;
+                            componentBadEnds++;
+                            gap += System.Math.Max(1, _outletDist[c] - 1);
                             Report(c, e.RiverCells);
                         }
                     }
                 }
+                badEnds += componentBadEnds;
 
-                if (endpoints == 0 && !touchesOutlet)
+                bool isLine = !branches && endpoints > 0 && !hasBlock;
+                if (!isLine && !hasBlock)
                 {
-                    loops++;
+                    notLine++;
                     for (int i = 0; i < tail; i++) Report(_queue[i], e.RiverCells);
                 }
-            }
 
-            for (int y = 0; y + 1 < _h; y++)
-            for (int x = 0; x + 1 < _w; x++)
-            {
-                int c = y * _w + x;
-                if (river[tiles[c]] && river[tiles[c + 1]] && river[tiles[c + _w]] && river[tiles[c + _w + 1]])
+                if (isLine)
                 {
-                    blocks++;
-                    Report(c, e.RiverCells);
-                    Report(c + 1, e.RiverCells);
-                    Report(c + _w, e.RiverCells);
-                    Report(c + _w + 1, e.RiverCells);
+                    if (length > longestLine) longestLine = length;
+                    if (componentBadEnds == 0 && length > longestValid) longestValid = length;
                 }
             }
 
+            e.LongestValidRiver = longestValid;
+            e.LongestRiverLine = longestLine;
             e.RiverBadEndpoints = badEnds;
-            e.RiverClosedLoops = loops;
+            e.RiverEndpointGap = gap;
+            e.RiverNotLine = notLine;
             e.RiverBlocks2x2 = blocks;
-            e.VRiver = badEnds + loops + blocks;
+            e.VRiver = gap + notLine + blocks;
+        }
+
+        /// <summary>BFS de múltiplas fontes: distância (vizinhança de 4, por qualquer célula) até o lake ou border mais próximo.</summary>
+        private void OutletDistances(int[] tiles)
+        {
+            bool[] lake = _roles.IsLake, border = _roles.IsBorder;
+            int head = 0, tail = 0;
+            for (int c = 0; c < _n; c++)
+            {
+                if (lake[tiles[c]] || border[tiles[c]])
+                {
+                    _outletDist[c] = 0;
+                    _queue[tail++] = c;
+                }
+                else
+                {
+                    _outletDist[c] = int.MaxValue;
+                }
+            }
+            while (head < tail)
+            {
+                int c = _queue[head++];
+                int nd = _outletDist[c] + 1;
+                for (int d = 0; d < 4; d++)
+                {
+                    int nb = _nb[c * 4 + d];
+                    if (nb < 0 || _outletDist[nb] <= nd) continue;
+                    _outletDist[nb] = nd;
+                    _queue[tail++] = nb;
+                }
+            }
+            // Grade sem lago nem borda (só em testes): toda ponta custa 1.
+            for (int c = 0; c < _n; c++) if (_outletDist[c] == int.MaxValue) _outletDist[c] = 2;
         }
 
         private void Report(int c, List<GridPoint> list)
@@ -354,7 +464,7 @@ namespace Wfc.Evaluation
         {
             bool[] mountain = _roles.IsMountain;
             int stamp = NextStamp();
-            int small = 0;
+            int small = 0, largest = 0;
             for (int start = 0; start < _n; start++)
             {
                 if (!mountain[tiles[start]] || _mark[start] == stamp) continue;
@@ -372,6 +482,7 @@ namespace Wfc.Evaluation
                         _queue[tail++] = nb;
                     }
                 }
+                if (tail > largest) largest = tail;
                 if (tail < minSize)
                 {
                     small++;
@@ -379,6 +490,7 @@ namespace Wfc.Evaluation
                 }
             }
             e.VMountain = small;
+            e.LargestMountain = largest;
         }
 
         // ------------------------------------------------------------------ qualidade

@@ -171,7 +171,7 @@ namespace Wfc.Evaluation.Tests
             Assert.Equal(2, e.VConn);           // duas colunas de rio
             Assert.Equal(1, e.RiverBlocks2x2);  // as 4 células formam um bloco 2×2
             Assert.Equal(0, e.RiverBadEndpoints); // cada célula tem 2 vizinhas rio: nenhuma extremidade
-            Assert.Equal(0, e.RiverClosedLoops);  // encosta na borda
+            Assert.Equal(0, e.RiverNotLine);      // tem bloco 2×2: já cobrado em (c), não conta de novo
             Assert.Equal(1, e.VRiver);
             Assert.Equal(4, e.RiverCells.Count);
         }
@@ -226,6 +226,45 @@ namespace Wfc.Evaluation.Tests
         }
 
         [Fact]
+        public void FarLooseEnd_CostsCellsMissingToOutlet()
+        {
+            var m = AsciiMap.Parse(
+                "###########",
+                "#S........#",
+                "#.........#",
+                "#.........#",
+                "#.........#",
+                "#....~....#",
+                "#....~....#",
+                "#....~....#",
+                "#....~....#",
+                "#........G#",
+                "###########");
+            // Rio vertical de (5,5) a (5,8). Ponta de baixo (5,8): borda em (5,10), distância 2 → falta 1 célula.
+            // Ponta de cima (5,5): borda mais próxima a 5 células ((0,5), (10,5) ou (5,0)) → faltam 4.
+            var e = m.Evaluate();
+            Assert.Equal(2, e.RiverBadEndpoints);
+            Assert.Equal(5, e.RiverEndpointGap); // 1 + 4
+            Assert.Equal(5, e.VRiver);
+        }
+
+        [Fact]
+        public void LooseEndNearLake_UsesLakeDistance()
+        {
+            var m = AsciiMap.Parse(
+                "#########",
+                "#S......#",
+                "#.......#",
+                "#..~~...#",
+                "#....L..#",
+                "#......G#",
+                "#########");
+            // Ponta (4,3): lago em (5,4) a distância 2 → falta 1. Ponta (3,3): lago a 3, borda a 3 → faltam 2.
+            var e = m.Evaluate();
+            Assert.Equal(3, e.RiverEndpointGap);
+        }
+
+        [Fact]
         public void IsolatedRiverCell_CountsAsOneEndpoint()
         {
             var m = AsciiMap.Parse(
@@ -251,7 +290,7 @@ namespace Wfc.Evaluation.Tests
                 "#......G#",
                 "#########");
             var e = m.Evaluate();
-            Assert.Equal(1, e.RiverClosedLoops);
+            Assert.Equal(1, e.RiverNotLine);      // anel: não é linha
             Assert.Equal(0, e.RiverBadEndpoints);
             Assert.Equal(0, e.RiverBlocks2x2);
             Assert.Equal(1, e.VRiver);
@@ -286,7 +325,7 @@ namespace Wfc.Evaluation.Tests
             Assert.True(e.WfcFailed);
             Assert.Equal(1, e.VWfc);
             Assert.False(e.Feasible);
-            Assert.Equal(3.0, e.ViolationSum, 12);
+            Assert.Equal(4.0, e.ViolationSum, 12); // conn + river + mountain + presence, todas no pior valor
             Assert.True(double.IsNaN(e.Quality));
         }
 

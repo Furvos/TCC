@@ -10,5 +10,6 @@
     <ProjectReference Include="..\Wfc.Core\Wfc.Core.csproj" />
     <ProjectReference Include="..\Wfc.IO\Wfc.IO.csproj" />
     <ProjectReference Include="..\Wfc.Evaluation\Wfc.Evaluation.csproj" />
+    <ProjectReference Include="..\Wfc.Evolution\Wfc.Evolution.csproj" />
   </ItemGroup>
 </Project>

@@ -52,9 +52,13 @@ namespace Wfc.Evaluation.Tests
             return m;
         }
 
-        public MapEvaluation Evaluate(ViolationNormalization? norm = null)
+        /// <summary>
+        /// Avalia o mapa. Por padrão a exigência de presença (D-031) fica desligada, para que cada teste
+        /// isole uma regra; os testes de presença passam a exigência explicitamente.
+        /// </summary>
+        public MapEvaluation Evaluate(ViolationNormalization? norm = null, PresenceRequirement? presence = null)
         {
-            var ev = new MapEvaluator(Roles, Width, Height);
+            var ev = new MapEvaluator(Roles, Width, Height) { Presence = presence ?? PresenceRequirement.None };
             if (norm != null) ev.Normalization = norm;
             return ev.Evaluate(Tiles, Spawn, Goal);
         }

@@ -26,7 +26,7 @@ namespace Wfc.Experiments
             Directory.CreateDirectory(outDir);
 
             var csv = new StringBuilder();
-            csv.AppendLine("size,seedBase,wfcMs,evalMs,feasible,connected,V_conn,V_river,riverBadEndpoints,riverLoops,riverBlocks2x2,V_mountain," +
+            csv.AppendLine("size,seedBase,wfcMs,evalMs,feasible,connected,V_conn,V_river,riverBadEndpoints,riverEndpointGap,riverNotLine,riverBlocks2x2,V_mountain,V_presence,longestValidRiver,largestMountain," +
                            "pathLength,anchorDistance,Q_sinuosity,Q_reach,Q_variety,quality,tileEntropyBits,riverCells,mountainCells");
             var summaries = new List<object>();
 
@@ -90,6 +90,8 @@ namespace Wfc.Experiments
                         conn = rows.Count(x => x.E.VConn > 0) / (double)n,
                         river = rows.Count(x => x.E.VRiver > 0) / (double)n,
                         mountain = rows.Count(x => x.E.VMountain > 0) / (double)n,
+                        presence = rows.Count(x => x.E.VPresence > 0) / (double)n,
+                        withoutPresence = rows.Count(x => !x.E.WfcFailed && x.E.VConn == 0 && x.E.VRiver == 0 && x.E.VMountain == 0) / (double)n,
                         wfc = rows.Count(x => x.E.WfcFailed) / (double)n,
                         onlyConn = rows.Count(x => x.E.VConn > 0 && x.E.VRiver == 0 && x.E.VMountain == 0) / (double)n,
                         onlyRiver = rows.Count(x => x.E.VConn == 0 && x.E.VRiver > 0 && x.E.VMountain == 0) / (double)n,
@@ -100,9 +102,14 @@ namespace Wfc.Experiments
                         conn = Dist(x => x.E.VConn),
                         river = Dist(x => x.E.VRiver),
                         riverBadEndpoints = Dist(x => x.E.RiverBadEndpoints),
-                        riverLoops = Dist(x => x.E.RiverClosedLoops),
+                        riverEndpointGap = Dist(x => x.E.RiverEndpointGap),
+                        riverNotLine = Dist(x => x.E.RiverNotLine),
+                        longestRiverLine = Dist(x => x.E.LongestRiverLine),
                         riverBlocks2x2 = Dist(x => x.E.RiverBlocks2x2),
                         mountain = Dist(x => x.E.VMountain),
+                        presence = Dist(x => x.E.VPresence),
+                        longestValidRiver = Dist(x => x.E.LongestValidRiver),
+                        largestMountain = Dist(x => x.E.LargestMountain),
                     },
                     qualityOfConnected = connected.Count == 0 ? null : new
                     {
@@ -126,6 +133,7 @@ namespace Wfc.Experiments
                 Console.WriteLine($"{size}x{size}: n={n} factíveis={100.0 * feasible.Count / n:F2}% conectados={100.0 * connected.Count / n:F2}% " +
                                   $"V_conn>0={100.0 * rows.Count(x => x.E.VConn > 0) / n:F1}% V_river>0={100.0 * rows.Count(x => x.E.VRiver > 0) / n:F1}% " +
                                   $"V_mountain>0={100.0 * rows.Count(x => x.E.VMountain > 0) / n:F1}% " +
+                                  $"V_presence>0={100.0 * rows.Count(x => x.E.VPresence > 0) / n:F1}% " +
                                   $"avaliação média={rows.Average(x => x.EvalMs):F3} ms (WFC {rows.Average(x => x.WfcMs):F3} ms)");
             }
 
@@ -166,8 +174,9 @@ namespace Wfc.Experiments
             string F(double v) => double.IsNaN(v) ? "" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
             csv.Append(size).Append(',').Append(x.Seed).Append(',').Append(F(x.WfcMs)).Append(',').Append(F(x.EvalMs)).Append(',')
                .Append(e.Feasible ? 1 : 0).Append(',').Append(e.HasPath ? 1 : 0).Append(',')
-               .Append(e.VConn).Append(',').Append(e.VRiver).Append(',').Append(e.RiverBadEndpoints).Append(',')
-               .Append(e.RiverClosedLoops).Append(',').Append(e.RiverBlocks2x2).Append(',').Append(e.VMountain).Append(',')
+               .Append(e.VConn).Append(',').Append(e.VRiver).Append(',').Append(e.RiverBadEndpoints).Append(',').Append(e.RiverEndpointGap).Append(',')
+               .Append(e.RiverNotLine).Append(',').Append(e.RiverBlocks2x2).Append(',').Append(e.VMountain).Append(',')
+               .Append(e.VPresence).Append(',').Append(e.LongestValidRiver).Append(',').Append(e.LargestMountain).Append(',')
                .Append(e.PathLength).Append(',').Append(e.AnchorDistance).Append(',')
                .Append(F(e.QSinuosity)).Append(',').Append(F(e.QReach)).Append(',').Append(F(e.QVariety)).Append(',')
                .Append(F(e.Quality)).Append(',').Append(F(x.Entropy)).Append(',')

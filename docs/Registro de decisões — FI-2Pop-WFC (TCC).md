@@ -26,7 +26,7 @@ O foco saiu de uma RNN como planejadora do mapa e passou para o FI-2Pop, depois 
 
 ## Decisões por tema
 
-Dezoito decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
+Vinte e quatro decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
 
 ### Grupos experimentais
 
@@ -63,6 +63,17 @@ Um mapa é factível se e somente se todas as violações são zero.
 | D-011 | P | `V_river`: pontas soltas, laços fechados e blocos 2×2 de rio | Só pontas soltas | Rio válido = linha que liga lago ou borda a lago ou borda |
 | D-012 | P | Normalização pelo percentil 95 de um lote de calibração (200 mapas G1 por tamanho, seeds separadas), pesos iguais | Constantes fixas escolhidas à mão | A régua vem de medição. Não altera a factibilidade, só a ordenação dos infactíveis |
 | D-014 | E | `V_wfc` = 1 se o WFC não fechou o mapa; as demais recebem o pior valor (1) | — | Proposta registrada sem objeção |
+| D-029 · Factibilidade zero no G1 | P | Mantém tileset e regras; o 0% de factíveis no G1 (4000 mapas) vira resultado. Antes de congelar, piloto do GA em 32×32 minimizando violações. No G2, sem factível, vale "menor soma de violações" | (B) Ajustar pesos para ter 5–50% de factíveis; (C) Afrouxar a regra dos rios | B só gera factíveis sumindo com rios e montanhas (16,6% com rio 0,3 e montanha 0,5); C enfraquece uma regra aprovada. O piloto testa a premissa central antes de seguir |
+| D-031 · Factível por ausência | P | Factibilidade exige presença: nova violação `V_presence` = células que faltam ao maior rio válido para chegar a W/2 + células que faltam à maior cadeia de montanhas para chegar a 8. Limites ajustáveis uma vez, depois de medidos | (B) Nota de presença na qualidade, mantendo a factibilidade; (C) Aceitar e relatar como limitação | Sem a exigência, o GA chegou a factível em menos de 1100 gerações apagando rios e montanhas (5 de 5 seeds). B mantém o atalho na população infactível; C deixa a pergunta trivial |
+| D-032 · Rio colado na borda | P | No comprimento do rio só contam as células que não encostam na borda; o rio ainda pode nascer ou desaguar na borda | (B) Borda deixa de valer como foz; (C) Aceitar | Com a exigência de presença, o GA encostava o rio na borda, onde toda ponta é válida. B mudaria a regra dos rios e exigiria lagos |
+| D-033 · Rio como linha | P | Rio válido = linha de foz a foz: sem bifurcação, sem anel, sem bloco 2×2, pontas em lago ou borda. `V_river` cobra todo componente sem forma de linha. Presença medida pelo maior rio em linha, mesmo com pontas soltas; o comprimento conta só células longe de borda e lago | (B) Peças de rio com direção no tileset; (C) Relatar as formas artificiais como limitação | Exigir rio válido inteiro tirava a gradação (0 de 5 factíveis); medir pelo maior rio qualquer devolvia a gradação, mas o GA contornava lagos e fechava anéis. B reabriria a Fase 1 |
+| D-034 · Ponta solta graduada pela distância | P | Em `V_river`, cada ponta solta custa as células que faltam para ela encostar num lago ou na borda (distância até a foz − 1, mínimo 1), em vez de 1. Não muda o conjunto de mapas factíveis | (B) Manter 1 por ponta; (C) Aumentar o orçamento | Sem gradação, o último passo (ligar a ponta à foz) não tinha direção. Mesma lógica da conectividade graduada (D-009) |
+
+Para a Metodologia e os Resultados: as regras globais puniam estruturas malformadas, mas não a falta delas. Um mapa sem rios e sem montanhas era "globalmente coerente" por vacuidade, e o algoritmo genético achou esse atalho em todas as execuções do piloto. Com a exigência de presença, o WFC puro continua com 0% de factíveis (o maior rio válido do G1 tem em média 3 células no 32×32, máximo 12), enquanto o GA chega a mapas factíveis com rio de 16 células e cadeia de montanhas em 4 de 5 execuções, gastando de 17 a 37 mil gerações de WFC. A conectividade volta a pesar: o rio longo pode separar as âncoras. Detalhes em `docs/PILOTO_FACTIBILIDADE.md`.
+
+Para a Discussão (*specification gaming*): a cada brecha fechada, o algoritmo genético achou outra forma que cumpria a letra da regra e não a intenção. Primeiro apagou rios e montanhas (D-031), depois colou o rio na borda (D-032), depois contornou lagos e fechou anéis (D-033). Com o rio definido como linha de foz a foz, as formas passaram a ser de rio, e o GA de uma população chegou a factível em 2 de 5 execuções dentro do orçamento de 300 mil gerações de WFC (piloto 6). O fenômeno mostra que a definição de factibilidade é parte do método, e não um detalhe de implementação.
+
+Para a Metodologia (escala das violações): com a soma das violações brutas, a D-034 piorou a busca (0 de 5 factíveis), porque uma ponta solta no meio do mapa custava até 15 e cada célula de rio rendia 1 de presença. Com a normalização prevista na especificação (percentil 95 do G1; D-012), o mesmo GA chegou a factível em 3 de 5 execuções dentro de 300 mil gerações, com rios de 17 a 23 células indo de borda a borda pelo interior. A normalização não é cosmética: ela define o equilíbrio entre as restrições na população infactível.
 
 ### Função de qualidade
 
@@ -86,6 +97,7 @@ Sinuosidade = comprimento do menor caminho ÷ distância de Manhattan − 1, lim
 | ID | Tipo | Decisão | Alternativa deixada de lado | Motivo |
 | --- | --- | --- | --- | --- |
 | D-026 | P | "Custo de backtracking" deixa de ser métrica comparada e vira resultado descritivo. Entra o custo computacional: gerações de WFC consumidas até o primeiro mapa factível de cada execução, mais o tempo de parede. `V_wfc` continua na definição de factibilidade | (B) Ajustar o tileset para gerar contradições; (C) Manter a métrica como estava | Na Fase 1 o tileset aprovado gerou 0 contradições em 21 000 mapas, com o contador validado num tileset restritivo (coloração com 3 cores). O boost do cromossomo não altera domínios, então G2, G3 e G4 também teriam zero: a métrica não separaria os grupos. B mudaria a D-003 só para a métrica não dar zero, e contradição local não é o problema estudado |
+| D-035 · Diferença entre padrões 2×2 | P | Na variância estrutural, a diferença entre as distribuições de padrões 2×2 de dois mapas é a divergência de Jensen–Shannon em base 2 (0 = iguais; 1 = nenhum padrão em comum), média sobre os pares | (B) Kullback–Leibler; (C) Variação total | B é assimétrica e infinita quando um padrão falta num dos mapas (exigiria suavização arbitrária); C é menos sensível a diferenças pequenas e espalhadas |
 
 Para a Metodologia e os Resultados: o zero de backtracking é um achado, não um defeito. Com propagação de arco, cada colocação já remove dos vizinhos as opções incompatíveis, e módulos como grama e caminho aceitam quase qualquer vizinho; o WFC nunca fica sem saída. Isso reforça o argumento do trabalho: o WFC resolve o local sem esforço e falha só no global. A mudança de métrica foi feita antes de qualquer experimento.
 
@@ -116,6 +128,8 @@ Nove pontos em que o desenho se afasta do Genetic-WFC; cada um precisa ser dito 
 Componentes herdados sem mudança (Fase 4): cromossomo com um gene por célula e boost fixo alto, seed fixa por indivíduo, re-encoding, crossover 2D de um ponto (p\_cross = 0,75), mutação uniforme (p\_mut = 0,04), torneio com reinserção elitista (Pop\_min = 50, Pop\_max = 60).
 
 ## Pendências, riscos e checagens
+
+Decisões em aberto da Fase 2: só o portão da fase. Resultados dos pilotos em `docs/PILOTO_FACTIBILIDADE.md`.
 
 Fase 0 aprovada em 22/11/2026. Falta só o orçamento (decisão 6), que será proposto depois da Fase 2, quando o custo da avaliação por mapa for medido. O WFC sozinho custa cerca de 1 ms por mapa 32×32 e 10 ms por mapa 64×64 (médias medidas no Windows).
 

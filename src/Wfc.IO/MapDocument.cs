@@ -71,6 +71,32 @@ namespace Wfc.IO
 
     public static class MapDocumentFactory
     {
+        /// <summary>Documento a partir de uma grade já pronta (ex.: o mapa de um indivíduo do GA).</summary>
+        public static MapDocument FromTiles(Tileset tileset, MapLayout layout, int[]? tiles, MapMetadata metadata, GeneratorInfo generator)
+        {
+            var doc = new MapDocument
+            {
+                Width = layout.Width, Height = layout.Height, BorderThickness = MapLayout.BorderThickness,
+                Spawn = layout.Spawn, Goal = layout.Goal, Metadata = metadata,
+            };
+            for (int t = 0; t < tileset.Count; t++)
+            {
+                var info = tileset[t];
+                doc.TileTable.Add(new TileTableEntry { Id = t, Name = info.Name, Category = info.Category, BaseHeight = info.BaseHeight, Navigable = info.Navigable });
+            }
+            if (tiles != null)
+            {
+                doc.Tiles = new int[layout.Height][];
+                for (int y = 0; y < layout.Height; y++)
+                {
+                    doc.Tiles[y] = new int[layout.Width];
+                    Array.Copy(tiles, y * layout.Width, doc.Tiles[y], 0, layout.Width);
+                }
+            }
+            metadata.Generator = generator;
+            return doc;
+        }
+
         public static MapDocument FromResult(Tileset tileset, MapLayout layout, WfcResult result, MapMetadata metadata)
         {
             if (result.Width != layout.Width || result.Height != layout.Height)

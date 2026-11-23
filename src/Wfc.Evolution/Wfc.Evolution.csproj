@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GA do Genetic-WFC (Bailly & Levieux, 2022), FI-2Pop e Penalizado. Implementação própria, sem dependências. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Wfc.Evolution</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Wfc.Core\Wfc.Core.csproj" />
+    <ProjectReference Include="..\Wfc.Evaluation\Wfc.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

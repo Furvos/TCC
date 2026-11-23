@@ -1,0 +1,10 @@
+{
+  "name": "calibration-provisional",
+  "tileset": "configs/tileset.json",
+  "sizes": [32, 64],
+  "seedStart": 5000000,
+  "seedCount": 200,
+  "warmupCount": 10,
+  "solver": { "maxBacktracksPerAttempt": 1000, "maxRestarts": 4 },
+  "anchors": { "oppositeHalves": true, "minDistance": null }
+}

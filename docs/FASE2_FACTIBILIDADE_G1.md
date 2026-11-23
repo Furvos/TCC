@@ -1,5 +1,7 @@
 # Fase 2 — Factibilidade do G1 (checagem da SPEC 3.2)
 
+> **Atenção:** as tabelas das seções "Resultado" e "Variantes" são da primeira medição, antes das D-031 a D-034 (presença, rio como linha, ponta graduada). Os valores de `V_river` mudaram de escala depois disso; os números atuais estão na seção "Tabela de exemplo" e em `docs/PILOTO_FACTIBILIDADE.md`. O 0% de factíveis se manteve em todas as versões.
+
 Execução de 22/11/2026 na máquina de nuvem do Claude (Linux x64, .NET 8). Config `configs/phase2-g1-feasibility.json`: G1, seeds 3 000 000 a 3 001 999 (2000 por tamanho), violações **brutas** (sem normalização; a calibração é da Fase 3). Comando:
 
 ```bash
@@ -49,3 +51,17 @@ Figura: `samples/g1_violations_preview.png` (pontas de rio inválidas em X verme
 | mountain 20, lake 10 | 0% | 54,5% | 13,5 | 2,6 | 0,121 |
 
 Ajustar só os pesos não cria mapas factíveis com rios e montanhas: a única variante com factíveis chega lá porque rios e montanhas quase desaparecem (a restrição é satisfeita "por ausência"). Mais montanha e lago derrubam a conectividade para ~55%, mais perto do problema descrito no TCC.
+
+## Tabela de exemplo (portão da Fase 2)
+
+Regras atuais (D-031 a D-034). Mapas G1 de `samples/` e dois melhores factíveis do piloto 8. "Soma norm." usa os divisores provisórios do 32×32 (`V_conn` 1, `V_river` 184, `V_mountain` 9, `V_presence` 20), cada parcela limitada a 1.
+
+| Mapa (32×32) | `V_conn` | `V_river` | `V_mountain` | `V_presence` | Soma norm. | Factível | Maior rio em linha | Maior cadeia | Sinuosidade | Alcance | Variedade | Qualidade |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| G1 seed 1 | 0 | 90 | 4 | 17 | 1,784 | não | 3 | 4 | 0,000 | 0,995 | 1,0 | — |
+| G1 seed 2 | 0 | 92 | 3 | 12 | 1,433 | não | 4 | 10 | 0,000 | 0,989 | 1,0 | — |
+| G1 seed 3 | 0 | 112 | 2 | 16 | 1,631 | não | 3 | 5 | 0,000 | 1,000 | 1,0 | — |
+| Piloto 8, seed 4 000 004 | 0 | 0 | 0 | 0 | 0,000 | sim | 19 | 8 | 0,000 | 0,972 | 0,6 | 0,524 |
+| Piloto 8, seed 4 000 001 | 0 | 0 | 0 | 0 | 0,000 | sim | 23 | 8 | 0,000 | 0,986 | 0,6 | 0,529 |
+
+Qualidade só existe para factíveis (SPEC 4). Observação para as Fases 4 e 5: a sinuosidade ficou em 0 em todos os mapas, porque o caminho spawn→objetivo segue reto num terreno quase todo navegável; é a nota que a população factível terá mais espaço para melhorar.

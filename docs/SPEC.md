@@ -72,19 +72,21 @@ Um mapa é factível se e somente se todas as violações são zero.
 |---|---|
 | `V_wfc` | 1 se o WFC não fechou o mapa dentro do limite de backtracking; 0 caso contrário. Com `V_wfc` = 1, as demais recebem o pior valor normalizado (1). |
 | `V_conn` | Número mínimo de células não navegáveis que um caminho do spawn ao objetivo teria de atravessar (vizinhança de 4). Zero quando há caminho. |
-| `V_river` | Soma de: (a) extremidades de rio que não encostam em `lake` nem em `border`; (b) componentes de rio sem nenhuma extremidade e sem contato com `lake` ou `border` (laços fechados); (c) blocos 2×2 formados só por `river`. |
+| `V_river` | Soma de: (a) para cada extremidade de rio que não encosta em `lake` nem em `border`, as células que faltam para encostar (distância em vizinhança de 4 até a foz mais próxima − 1; mínimo 1; D-034); (b) componentes de rio **sem forma de linha** — anel ou bifurcação, encostados ou não em `lake`/`border` (D-033; antes: só laços sem contato com foz) —, exceto os que já têm bloco 2×2; (c) blocos 2×2 formados só por `river`. |
 | `V_mountain` | Número de componentes de `mountain` (vizinhança de 4) com menos de 4 células. |
+| `V_presence` | Exigência de presença (D-031): células que faltam ao **maior rio em forma de linha** para chegar a W/2 (16 no 32×32, 32 no 64×64) + células que faltam à **maior cadeia de montanhas** para chegar a 8. O comprimento do rio conta só células que não encostam em `border` (D-032) nem em `lake` (D-033). Pontas soltas não impedem a contagem (o GA pode crescer o rio aos poucos); `V_river` as cobra. Num mapa factível (`V_river` = 0), o maior rio em linha é um rio válido de foz a foz. |
 
 Definições auxiliares:
 - **Componente de rio:** conjunto de células `river` conectadas por vizinhança de 4.
 - **Extremidade:** célula `river` com no máximo um vizinho `river`. Uma célula isolada conta como uma extremidade.
-- Rio válido = linha que liga lago ou borda a lago ou borda.
+- Rio válido = linha que liga lago ou borda a lago ou borda (D-033): componente sem bifurcação (nenhuma célula com 3+ vizinhas rio), sem anel e sem bloco 2×2, com as pontas em `lake` ou `border`.
+- Sem `V_presence`, um mapa sem rios e sem montanhas seria factível por vacuidade; o piloto da D-029 mostrou que o GA vai direto para esse atalho (`docs/PILOTO_FACTIBILIDADE.md`).
 
 ### 3.1 Normalização e pesos
 
 - Cada violação bruta é dividida pelo percentil 95 observado num **lote de calibração**: 200 mapas do G1 por tamanho de mapa, com seeds que não entram em nenhum experimento. O resultado é limitado a 1.
 - Se o percentil 95 de alguma violação for 0, usa-se 1 como divisor.
-- Pesos iguais (1) para `V_conn`, `V_river` e `V_mountain`. Soma das violações de um mapa: entre 0 e 3.
+- Pesos iguais (1) para `V_conn`, `V_river`, `V_mountain` e `V_presence`. Soma das violações de um mapa: entre 0 e 4.
 - Os divisores são medidos uma vez, registrados em `/configs` e congelados antes dos experimentos.
 - A normalização não altera a factibilidade; só a ordenação dos infactíveis (G3) e a penalidade (G4).
 
@@ -145,7 +147,7 @@ Métricas comparadas entre os grupos na Fase 6:
 | Índice de conectividade | % de mapas com caminho spawn→objetivo (binário). |
 | % de factíveis | % de mapas com todas as violações = 0. |
 | Qualidade | Seção 4, só nos factíveis. |
-| Variância estrutural | Distância de Hamming média normalizada entre pares de mapas e divergência entre as distribuições de padrões 2×2 (Fase 2). |
+| Variância estrutural | Distância de Hamming média normalizada entre pares de mapas (fração de células internas diferentes) e divergência de **Jensen–Shannon** (base 2) entre as distribuições de padrões 2×2 da área interna, média sobre os pares (D-035). |
 | **Custo computacional (D-026)** | Gerações de WFC consumidas até o primeiro mapa factível de cada run (G2: índice do primeiro factível; G3 e G4: gerações acumuladas até o primeiro indivíduo factível; G1 não se aplica, pois gera um mapa só) e tempo de parede da run. |
 | Tempo de processamento | Tempo por geração de WFC e por run. |
 

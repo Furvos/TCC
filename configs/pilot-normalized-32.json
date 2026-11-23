@@ -1,0 +1,38 @@
+{
+  "name": "pilot-normalized-32",
+  "tileset": "configs/tileset.json",
+  "size": 32,
+  "seeds": [
+    4000001,
+    4000002,
+    4000003,
+    4000004,
+    4000005
+  ],
+  "budgetGenerations": 300000,
+  "stopAtFirstFeasible": true,
+  "logEveryEpochs": 50,
+  "ga": {
+    "popMin": 50,
+    "popMax": 60,
+    "crossoverProbability": 0.75,
+    "mutationProbability": 0.04,
+    "tournamentSize": 2,
+    "boostFactor": 1000,
+    "wfc": {
+      "maxBacktracksPerAttempt": 1000,
+      "maxRestarts": 4
+    }
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "normalization": {
+    "conn": 1,
+    "river": 184,
+    "mountain": 9,
+    "presence": 20
+  },
+  "_comment": "Divisores provisórios de configs/calibration-provisional.json (p95 do G1 32x32, 200 seeds); a calibração oficial é da Fase 3."
+}

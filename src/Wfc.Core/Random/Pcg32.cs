@@ -60,5 +60,6 @@ namespace Wfc.Core.Random
     {
         public const ulong Anchors = 0xA11C0125UL;
         public const ulong Wfc = 0x5746C0DEUL;
+        public const ulong Genetic = 0x6E6E7E71UL;
     }
 }
