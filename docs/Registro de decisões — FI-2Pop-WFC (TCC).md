@@ -26,7 +26,7 @@ O foco saiu de uma RNN como planejadora do mapa e passou para o FI-2Pop, depois 
 
 ## Decisões por tema
 
-Vinte e quatro decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
+Vinte e seis decisões registradas neste documento até 22/11/2026: tileset, spawn, restrições, qualidade, tamanhos de mapa e métricas estão aprovados; o orçamento será proposto depois da Fase 2. As decisões de engenharia da Fase 1 (D-018 a D-025) ficam só em `docs/DECISIONS.md`.
 
 ### Grupos experimentais
 
@@ -62,6 +62,8 @@ Um mapa é factível se e somente se todas as violações são zero.
 | D-010 | P | `V_mountain`: grupos de montanha com menos de 4 células | "Componentes acima do esperado" | Exigiria um número esperado de cadeias sem justificativa. O limite 4 é arbitrário |
 | D-011 | P | `V_river`: pontas soltas, laços fechados e blocos 2×2 de rio | Só pontas soltas | Rio válido = linha que liga lago ou borda a lago ou borda |
 | D-012 | P | Normalização pelo percentil 95 de um lote de calibração (200 mapas G1 por tamanho, seeds separadas), pesos iguais | Constantes fixas escolhidas à mão | A régua vem de medição. Não altera a factibilidade, só a ordenação dos infactíveis |
+| D-036 · Teto da normalização | P | Normalização sem teto: cada violação = bruta ÷ divisor, podendo passar de 1. WFC falho → soma infinita. Altera D-012 e D-014 | (B) Manter o teto e dividir a presença pelo máximo possível; (C) Manter como estava | No 64×64, com o teto, a presença já começava perto de 1 e apagar rios e montanhas quase não custava: o GA esvaziava o mapa e ficava preso. Sem o teto, cada célula de rio conta, e o GA constrói rio e montanha |
+| D-037 · Orçamento em duas etapas | P | 300 mil gerações de WFC por execução no 32×32 (igual ao artigo); o 64×64 será decidido depois de um piloto do FI-2Pop | (A) 300 mil nos dois tamanhos; (B) 1 milhão no 64×64 | No 64×64, o GA de uma população não chegou a factível em 300 mil gerações; 1 milhão custaria dias de máquina sem garantia. O orçamento do G2 tem de ser igual ao do G3 e deve ser escolhido com o método proposto |
 | D-014 | E | `V_wfc` = 1 se o WFC não fechou o mapa; as demais recebem o pior valor (1) | — | Proposta registrada sem objeção |
 | D-029 · Factibilidade zero no G1 | P | Mantém tileset e regras; o 0% de factíveis no G1 (4000 mapas) vira resultado. Antes de congelar, piloto do GA em 32×32 minimizando violações. No G2, sem factível, vale "menor soma de violações" | (B) Ajustar pesos para ter 5–50% de factíveis; (C) Afrouxar a regra dos rios | B só gera factíveis sumindo com rios e montanhas (16,6% com rio 0,3 e montanha 0,5); C enfraquece uma regra aprovada. O piloto testa a premissa central antes de seguir |
 | D-031 · Factível por ausência | P | Factibilidade exige presença: nova violação `V_presence` = células que faltam ao maior rio válido para chegar a W/2 + células que faltam à maior cadeia de montanhas para chegar a 8. Limites ajustáveis uma vez, depois de medidos | (B) Nota de presença na qualidade, mantendo a factibilidade; (C) Aceitar e relatar como limitação | Sem a exigência, o GA chegou a factível em menos de 1100 gerações apagando rios e montanhas (5 de 5 seeds). B mantém o atalho na população infactível; C deixa a pergunta trivial |
@@ -69,7 +71,7 @@ Um mapa é factível se e somente se todas as violações são zero.
 | D-033 · Rio como linha | P | Rio válido = linha de foz a foz: sem bifurcação, sem anel, sem bloco 2×2, pontas em lago ou borda. `V_river` cobra todo componente sem forma de linha. Presença medida pelo maior rio em linha, mesmo com pontas soltas; o comprimento conta só células longe de borda e lago | (B) Peças de rio com direção no tileset; (C) Relatar as formas artificiais como limitação | Exigir rio válido inteiro tirava a gradação (0 de 5 factíveis); medir pelo maior rio qualquer devolvia a gradação, mas o GA contornava lagos e fechava anéis. B reabriria a Fase 1 |
 | D-034 · Ponta solta graduada pela distância | P | Em `V_river`, cada ponta solta custa as células que faltam para ela encostar num lago ou na borda (distância até a foz − 1, mínimo 1), em vez de 1. Não muda o conjunto de mapas factíveis | (B) Manter 1 por ponta; (C) Aumentar o orçamento | Sem gradação, o último passo (ligar a ponta à foz) não tinha direção. Mesma lógica da conectividade graduada (D-009) |
 
-Para a Metodologia e os Resultados: as regras globais puniam estruturas malformadas, mas não a falta delas. Um mapa sem rios e sem montanhas era "globalmente coerente" por vacuidade, e o algoritmo genético achou esse atalho em todas as execuções do piloto. Com a exigência de presença, o WFC puro continua com 0% de factíveis (o maior rio válido do G1 tem em média 3 células no 32×32, máximo 12), enquanto o GA chega a mapas factíveis com rio de 16 células e cadeia de montanhas em 4 de 5 execuções, gastando de 17 a 37 mil gerações de WFC. A conectividade volta a pesar: o rio longo pode separar as âncoras. Detalhes em `docs/PILOTO_FACTIBILIDADE.md`.
+Para a Metodologia e os Resultados: as regras globais puniam estruturas malformadas, mas não a falta delas. Um mapa sem rios e sem montanhas era "globalmente coerente" por vacuidade, e o algoritmo genético achou esse atalho em todas as execuções do piloto. Com a exigência de presença, o WFC puro continua com 0% de factíveis (o maior rio válido do G1 tem em média 3 células no 32×32, máximo 12), enquanto o GA chega a mapas factíveis com rio de 16 células e cadeia de montanhas em 4 de 5 execuções, gastando de 17 a 37 mil gerações de WFC. A conectividade volta a pesar: o rio longo pode separar as âncoras. Detalhes em `docs/fase-2-avaliacao/PILOTOS.md`.
 
 Para a Discussão (*specification gaming*): a cada brecha fechada, o algoritmo genético achou outra forma que cumpria a letra da regra e não a intenção. Primeiro apagou rios e montanhas (D-031), depois colou o rio na borda (D-032), depois contornou lagos e fechou anéis (D-033). Com o rio definido como linha de foz a foz, as formas passaram a ser de rio, e o GA de uma população chegou a factível em 2 de 5 execuções dentro do orçamento de 300 mil gerações de WFC (piloto 6). O fenômeno mostra que a definição de factibilidade é parte do método, e não um detalhe de implementação.
 
@@ -123,13 +125,13 @@ Nove pontos em que o desenho se afasta do Genetic-WFC; cada um precisa ser dito 
 | Spawn | Módulo do tileset; fitness −∞ se a contagem ≠ 1 | Âncora sorteada pela seed-base; sem `V_spawn` | D-007 |
 | Fitness | Jogador sintético (novelty + safety − complexity), 1125 passos em 15×15 | Qualidade composta estática, só para factíveis | D-013, D-015 |
 | Tamanho de mapa | 15×15 | 32×32 e 64×64 | D-017 |
-| Orçamento | Épocas (6 mil × 50) | Gerações de WFC | pendente |
+| Orçamento | Épocas (6 mil × 50) | Gerações de WFC (300 mil no 32×32) | D-037 |
 
 Componentes herdados sem mudança (Fase 4): cromossomo com um gene por célula e boost fixo alto, seed fixa por indivíduo, re-encoding, crossover 2D de um ponto (p\_cross = 0,75), mutação uniforme (p\_mut = 0,04), torneio com reinserção elitista (Pop\_min = 50, Pop\_max = 60).
 
 ## Pendências, riscos e checagens
 
-Decisões em aberto da Fase 2: só o portão da fase. Resultados dos pilotos em `docs/PILOTO_FACTIBILIDADE.md`.
+Decisão em aberto: orçamento do 64×64, depois de um piloto do FI-2Pop (Fase 5). A documentação está organizada por fase em `docs/` (índice em `docs/README.md`); pilotos em `docs/fase-2-avaliacao/PILOTOS.md` e `docs/fase-3-baselines/PILOTOS_64.md`.
 
 Fase 0 aprovada em 22/11/2026. Falta só o orçamento (decisão 6), que será proposto depois da Fase 2, quando o custo da avaliação por mapa for medido. O WFC sozinho custa cerca de 1 ms por mapa 32×32 e 10 ms por mapa 64×64 (médias medidas no Windows).
 

@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Wfc.Core.Layout;
+using Wfc.Core.Random;
+using Wfc.Core.Solver;
+using Wfc.Core.Tiles;
+using Wfc.Evaluation;
+using Wfc.IO;
+
+namespace Wfc.Experiments
+{
+    /// <summary>Config de um experimento da Fase 3 em diante (um grupo, vários tamanhos e seeds-base).</summary>
+    public sealed class ExperimentConfig
+    {
+        public string Name { get; set; } = "";
+        /// <summary>G1 (WFC, 1 geração por seed) ou G2 (WFC best-of-N, N = BudgetGenerations).</summary>
+        public string Group { get; set; } = "G1";
+        public string Tileset { get; set; } = "configs/tileset.json";
+        public string Normalization { get; set; } = "configs/normalization.json";
+        public int[] Sizes { get; set; } = { 32, 64 };
+        public ulong SeedStart { get; set; }
+        public int SeedCount { get; set; } = 30;
+        /// <summary>Orçamento em gerações de WFC por execução (G2: N). Pode variar por tamanho: chave = tamanho.</summary>
+        public Dictionary<string, long> BudgetGenerations { get; set; } = new Dictionary<string, long>();
+        /// <summary>Execuções em paralelo (o orçamento é em gerações, então o paralelismo não altera os resultados, só o tempo de parede).</summary>
+        public int Parallelism { get; set; } = 1;
+        public bool SaveMaps { get; set; } = true;
+        public SolverConfig Solver { get; set; } = new SolverConfig();
+        public AnchorConfig Anchors { get; set; } = new AnchorConfig();
+
+        public static ExperimentConfig Load(string path) =>
+            JsonSerializer.Deserialize<ExperimentConfig>(File.ReadAllText(path),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip })
+            ?? throw new InvalidDataException("Config vazia.");
+
+        public long Budget(int size) =>
+            BudgetGenerations.TryGetValue(size.ToString(CultureInfo.InvariantCulture), out long b) ? b : 1;
+    }
+
+    /// <summary>Divisores congelados por tamanho (configs/normalization.json, SPEC 3.1).</summary>
+    public static class NormalizationFile
+    {
+        public static ViolationNormalization Load(string path, int size)
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+            var d = doc.RootElement.GetProperty("divisors").GetProperty(size.ToString(CultureInfo.InvariantCulture));
+            return new ViolationNormalization
+            {
+                Conn = d.GetProperty("conn").GetDouble(),
+                River = d.GetProperty("river").GetDouble(),
+                Mountain = d.GetProperty("mountain").GetDouble(),
+                Presence = d.GetProperty("presence").GetDouble(),
+            };
+        }
+    }
+
+    /// <summary>Resultado de uma execução (um tamanho, uma seed-base) de G1 ou G2.</summary>
+    public sealed class RunResult
+    {
+        public string Group = "";
+        public int Size;
+        public ulong SeedBase;
+        public long Generations;
+        public double WallSeconds;
+        public double MeanWfcMs;
+        public double MeanEvalMs;
+        public int FeasibleCount;
+        /// <summary>Geração (1 = a primeira) do primeiro mapa factível; −1 se nenhum (custo computacional, D-026).</summary>
+        public long FirstFeasibleAt = -1;
+        /// <summary>Mapa entregue: G1 = o único; G2 = melhor factível por qualidade, senão menor soma de violações (D-029).</summary>
+        public int[]? Tiles;
+        public ulong ResultWfcSeed;
+        public long ResultIndex;
+        public MapEvaluation Eval = null!;
+        public double TileEntropy = double.NaN;
+        public int Contradictions, Backtracks, Restarts;
+        public MapLayout Layout = null!;
+    }
+
+    public static class Baselines
+    {
+        public const ulong G2Stream = 0x62E57B2DUL;
+
+        /// <summary>Seed do WFC da i-ésima geração do G2. A geração 0 usa a própria seed-base (= o mapa do G1).</summary>
+        public static ulong G2Seed(ulong seedBase, long index)
+        {
+            if (index == 0) return seedBase;
+            var rng = new Pcg32(seedBase, G2Stream ^ (ulong)index);
+            ulong hi = rng.NextUInt(), lo = rng.NextUInt();
+            return ((hi << 32) | lo) & ((1UL << 53) - 1); // cabe em JSON sem perda
+        }
+
+        public static RunResult RunOne(string group, Tileset tileset, TileRoles roles, int size, ulong seedBase, long budget,
+                                       ViolationNormalization norm, ExperimentConfig config)
+        {
+            var anchors = AnchorSampler.Sample(seedBase, size, size,
+                new AnchorOptions { OppositeHalves = config.Anchors.OppositeHalves, MinDistance = config.Anchors.MinDistance });
+            var layout = MapLayout.Create(size, size, anchors, tileset.IndexOf("border"), tileset.IndexOf("grass"));
+            var solver = new WfcSolver(tileset, layout.Width, layout.Height);
+            var evaluator = new MapEvaluator(roles, layout.Width, layout.Height) { Normalization = norm };
+            var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts };
+
+            long n = group == "G1" ? 1 : budget;
+            var run = new RunResult { Group = group, Size = size, SeedBase = seedBase, Layout = layout };
+            var wall = Stopwatch.StartNew();
+            var evalWatch = new Stopwatch();
+            double wfcMs = 0;
+            MapEvaluation? best = null;
+            for (long i = 0; i < n; i++)
+            {
+                ulong wfcSeed = G2Seed(seedBase, i);
+                var r = solver.Run(wfcSeed, layout.FixedTiles, null, wfcOptions);
+                wfcMs += r.ElapsedMs;
+                run.Contradictions += r.Contradictions;
+                run.Backtracks += r.Backtracks;
+                run.Restarts += r.Restarts;
+                evalWatch.Start();
+                var e = evaluator.Evaluate(r.Tiles, layout.Spawn, layout.Goal);
+                evalWatch.Stop();
+                if (e.Feasible)
+                {
+                    run.FeasibleCount++;
+                    if (run.FirstFeasibleAt < 0) run.FirstFeasibleAt = i + 1;
+                }
+                if (best == null || Better(e, best))
+                {
+                    best = e;
+                    run.Tiles = r.Tiles == null ? null : (int[])r.Tiles.Clone();
+                    run.ResultWfcSeed = wfcSeed;
+                    run.ResultIndex = i + 1;
+                }
+            }
+            wall.Stop();
+            run.Generations = n;
+            run.WallSeconds = wall.Elapsed.TotalSeconds;
+            run.MeanWfcMs = wfcMs / n;
+            run.MeanEvalMs = evalWatch.Elapsed.TotalMilliseconds / n;
+            run.Eval = best!;
+            if (run.Tiles != null) run.TileEntropy = SetMetrics.TileEntropy(run.Tiles, layout.Width, layout.Height, tileset.Count);
+            return run;
+        }
+
+        /// <summary>Critério do G2: factível vence infactível; entre factíveis, maior qualidade; entre infactíveis, menor soma normalizada. Empate: o mais antigo.</summary>
+        public static bool Better(MapEvaluation a, MapEvaluation b)
+        {
+            if (a.Feasible != b.Feasible) return a.Feasible;
+            return a.Feasible ? a.Quality > b.Quality : a.ViolationSum < b.ViolationSum;
+        }
+
+        public static int Run(string root, string configPath)
+        {
+            var config = ExperimentConfig.Load(configPath);
+            if (config.Group != "G1" && config.Group != "G2") throw new InvalidDataException($"Grupo não suportado aqui: {config.Group}");
+            var tileset = TilesetLoader.LoadFile(Path.Combine(root, config.Tileset), out string tilesetName);
+            var roles = new TileRoles(tileset);
+            string outDir = Path.Combine(root, "results", config.Name);
+            Directory.CreateDirectory(outDir);
+            string commit = Git.Commit(root);
+            string normPath = Path.Combine(root, config.Normalization);
+
+            var jobs = new List<(int size, ulong seed)>();
+            foreach (int size in config.Sizes)
+                for (int i = 0; i < config.SeedCount; i++) jobs.Add((size, config.SeedStart + (ulong)i));
+
+            var results = new ConcurrentBag<RunResult>();
+            int done = 0;
+            var total = Stopwatch.StartNew();
+            Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, config.Parallelism) }, job =>
+            {
+                var norm = NormalizationFile.Load(normPath, job.size);
+                var r = RunOne(config.Group, tileset, roles, job.size, job.seed, config.Budget(job.size), norm, config);
+                results.Add(r);
+                int k = System.Threading.Interlocked.Increment(ref done);
+                Console.WriteLine($"[{k}/{jobs.Count}] {config.Group} {job.size}x{job.size} seed {job.seed}: " +
+                                  $"{(r.Eval.Feasible ? "factível" : "infactível")}, factíveis {r.FeasibleCount}/{r.Generations}, " +
+                                  $"soma {r.Eval.ViolationSum:F3}, {r.WallSeconds:F1} s");
+            });
+            total.Stop();
+
+            var ordered = results.OrderBy(r => r.Size).ThenBy(r => r.SeedBase).ToList();
+            WriteCsv(Path.Combine(outDir, "runs.csv"), ordered);
+            if (config.SaveMaps)
+            {
+                foreach (var r in ordered)
+                {
+                    var doc = MapDocumentFactory.FromTiles(tileset, r.Layout, r.Tiles,
+                        new MapMetadata { Group = r.Group, SeedBase = r.SeedBase, WfcSeed = r.ResultWfcSeed, Config = config.Name, Tileset = tilesetName, Commit = commit },
+                        new GeneratorInfo { Success = r.Tiles != null, FailureReason = r.Tiles != null ? "None" : "BacktrackLimit" });
+                    EvaluationExport.Apply(doc, r.Eval);
+                    MapDocumentJson.WriteFile(Path.Combine(outDir, "maps", $"{r.Group.ToLowerInvariant()}_{r.Size}x{r.Size}_seed{r.SeedBase}.json"), doc);
+                }
+            }
+
+            var perSize = config.Sizes.Select(size => Summarize(size, ordered.Where(r => r.Size == size).ToList())).ToList();
+            var report = new
+            {
+                config = config.Name,
+                configFile = Path.GetRelativePath(root, configPath).Replace('\\', '/'),
+                group = config.Group,
+                tileset = tilesetName,
+                normalizationFile = config.Normalization,
+                commit,
+                environment = Env.Describe(),
+                parallelism = config.Parallelism,
+                seeds = new { start = config.SeedStart, count = config.SeedCount },
+                budgetGenerations = config.Group == "G1" ? null : config.BudgetGenerations,
+                totalWallSeconds = total.Elapsed.TotalSeconds,
+                results = perSize,
+            };
+            File.WriteAllText(Path.Combine(outDir, "summary.json"), JsonSerializer.Serialize(report,
+                new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals }));
+            Console.WriteLine($"Saída: {outDir} ({total.Elapsed.TotalMinutes:F1} min)");
+            return 0;
+        }
+
+        private static object Summarize(int size, List<RunResult> runs)
+        {
+            int n = runs.Count;
+            var maps = runs.Where(r => r.Tiles != null).Select(r => r.Tiles!).ToList();
+            int w = size + 2;
+            var feasible = runs.Where(r => r.Eval.Feasible).ToList();
+            object D(IEnumerable<double> xs)
+            {
+                var l = xs.Where(v => !double.IsNaN(v)).ToList();
+                if (l.Count == 0) return new { n = 0 };
+                var st = Stats.Of(l);
+                return new { n = l.Count, mean = st.Mean, sd = st.Sd, median = st.Median, p95 = st.P95, min = st.Min, max = st.Max };
+            }
+            return new
+            {
+                size,
+                runs = n,
+                connectivityRate = runs.Count(r => r.Eval.HasPath) / (double)n,
+                feasibleRate = feasible.Count / (double)n,
+                runsWithAnyFeasibleGeneration = runs.Count(r => r.FeasibleCount > 0),
+                feasibleGenerationRate = runs.Sum(r => (double)r.FeasibleCount) / runs.Sum(r => (double)r.Generations),
+                firstFeasibleAt = D(runs.Where(r => r.FirstFeasibleAt > 0).Select(r => (double)r.FirstFeasibleAt)),
+                violationSum = D(runs.Select(r => r.Eval.ViolationSum)),
+                raw = new
+                {
+                    conn = D(runs.Select(r => (double)r.Eval.VConn)),
+                    river = D(runs.Select(r => (double)r.Eval.VRiver)),
+                    mountain = D(runs.Select(r => (double)r.Eval.VMountain)),
+                    presence = D(runs.Select(r => (double)r.Eval.VPresence)),
+                },
+                quality = D(feasible.Select(r => r.Eval.Quality)),
+                tileEntropyBits = D(runs.Select(r => r.TileEntropy)),
+                structuralVariance = new
+                {
+                    meanPairwiseHamming = SetMetrics.MeanPairwiseHamming(maps, w, w),
+                    meanPairwisePatternJs = SetMetrics.MeanPairwisePatternDivergence(maps, w, w),
+                },
+                backtracking = new
+                {
+                    contradictions = runs.Sum(r => (long)r.Contradictions),
+                    backtracks = runs.Sum(r => (long)r.Backtracks),
+                    restarts = runs.Sum(r => (long)r.Restarts),
+                },
+                timeMs = new { wfcPerGeneration = D(runs.Select(r => r.MeanWfcMs)), evalPerGeneration = D(runs.Select(r => r.MeanEvalMs)) },
+                wallSecondsPerRun = D(runs.Select(r => r.WallSeconds)),
+            };
+        }
+
+        private static void WriteCsv(string path, List<RunResult> runs)
+        {
+            string F(double v) => double.IsNaN(v) ? "" : v.ToString("R", CultureInfo.InvariantCulture);
+            var sb = new StringBuilder("group,size,seedBase,generations,wallSeconds,meanWfcMs,meanEvalMs,feasibleCount,firstFeasibleAt," +
+                                       "resultIndex,resultWfcSeed,feasible,connected,V_conn,V_river,V_mountain,V_presence,N_conn,N_river,N_mountain,N_presence," +
+                                       "violationSum,longestRiverLine,largestMountain,pathLength,Q_sinuosity,Q_reach,Q_variety,quality,tileEntropyBits," +
+                                       "contradictions,backtracks,restarts\n");
+            foreach (var r in runs)
+            {
+                var e = r.Eval;
+                sb.Append(r.Group).Append(',').Append(r.Size).Append(',').Append(r.SeedBase).Append(',').Append(r.Generations).Append(',')
+                  .Append(F(r.WallSeconds)).Append(',').Append(F(r.MeanWfcMs)).Append(',').Append(F(r.MeanEvalMs)).Append(',')
+                  .Append(r.FeasibleCount).Append(',').Append(r.FirstFeasibleAt).Append(',').Append(r.ResultIndex).Append(',').Append(r.ResultWfcSeed).Append(',')
+                  .Append(e.Feasible ? 1 : 0).Append(',').Append(e.HasPath ? 1 : 0).Append(',')
+                  .Append(e.VConn).Append(',').Append(e.VRiver).Append(',').Append(e.VMountain).Append(',').Append(e.VPresence).Append(',')
+                  .Append(F(e.NConn)).Append(',').Append(F(e.NRiver)).Append(',').Append(F(e.NMountain)).Append(',').Append(F(e.NPresence)).Append(',')
+                  .Append(F(e.ViolationSum)).Append(',').Append(e.LongestRiverLine).Append(',').Append(e.LargestMountain).Append(',')
+                  .Append(e.PathLength).Append(',').Append(F(e.QSinuosity)).Append(',').Append(F(e.QReach)).Append(',').Append(F(e.QVariety)).Append(',')
+                  .Append(F(e.Quality)).Append(',').Append(F(r.TileEntropy)).Append(',')
+                  .Append(r.Contradictions).Append(',').Append(r.Backtracks).Append(',').Append(r.Restarts).AppendLine();
+            }
+            File.WriteAllText(path, sb.ToString());
+        }
+    }
+}

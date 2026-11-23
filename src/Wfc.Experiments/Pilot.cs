@@ -42,6 +42,8 @@ namespace Wfc.Experiments
         public double River { get; set; } = 1;
         public double Mountain { get; set; } = 1;
         public double Presence { get; set; } = 1;
+        /// <summary>Teto em 1 por violação (só para reproduzir os pilotos anteriores à D-036).</summary>
+        public bool Cap { get; set; }
     }
 
     /// <summary>
@@ -75,6 +77,7 @@ namespace Wfc.Experiments
                 {
                     Conn = config.Normalization.Conn, River = config.Normalization.River,
                     Mountain = config.Normalization.Mountain, Presence = config.Normalization.Presence,
+                    Cap = config.Normalization.Cap,
                 };
                 Func<MapEvaluation, double> fitness = norm == null ? Fitness : (e => -e.ViolationSum);
                 var ga = new GeneticWfc(tileset, roles, layout, wfcSeed: seed, gaSeed: seed, config.Ga, fitness, norm,

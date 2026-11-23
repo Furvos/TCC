@@ -29,13 +29,14 @@ namespace Wfc.Experiments
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length < 2)
             {
-                Console.Error.WriteLine("Uso: Wfc.Experiments <bench|sample|feasibility|pilot> <config.json>");
+                Console.Error.WriteLine("Uso: Wfc.Experiments <bench|sample|feasibility|pilot|run> <config.json>");
                 return 2;
             }
 
             string root = RepoRoot.Find();
             string configPath = Path.GetFullPath(args[1]);
             if (args[0] == "pilot") return Pilot.Run(root, configPath);
+            if (args[0] == "run") return Baselines.Run(root, configPath);
             var config = Phase1Config.Load(configPath);
             switch (args[0])
             {

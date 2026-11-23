@@ -32,7 +32,8 @@
     "conn": 1,
     "river": 184,
     "mountain": 9,
-    "presence": 20
+    "presence": 20,
+    "cap": true
   },
-  "_comment": "Divisores provisórios de configs/calibration-provisional.json (p95 do G1 32x32, 200 seeds); a calibração oficial é da Fase 3."
+  "_comment": "Divisores provisórios de configs/calibration-provisional.json (p95 do G1 32x32, 200 seeds); a calibração oficial é da Fase 3. Piloto 8 rodou com teto em 1 (antes da D-036); 'cap': true reproduz o original."
 }

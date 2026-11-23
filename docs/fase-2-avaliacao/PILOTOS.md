@@ -22,7 +22,7 @@ dotnet run --project src/Wfc.Experiments -c Release -- pilot configs/pilot-infea
 
 Nos 5 melhores finais: sinuosidade 0, alcance 1.
 
-**Leitura:** o GA chega a mapas factíveis muito cedo (menos de 1100 gerações, ~1 s), mas **apagando rios, lagos e montanhas**. As restrições globais punem estruturas malformadas, não a ausência delas; então o atalho mais barato é não ter estrutura. Um mapa sem rio nem montanha é "globalmente coerente" por vacuidade. Figura: `docs/figuras/piloto_factivel_por_ausencia.png` (G1 à esquerda, dois melhores do piloto à direita).
+**Leitura:** o GA chega a mapas factíveis muito cedo (menos de 1100 gerações, ~1 s), mas **apagando rios, lagos e montanhas**. As restrições globais punem estruturas malformadas, não a ausência delas; então o atalho mais barato é não ter estrutura. Um mapa sem rio nem montanha é "globalmente coerente" por vacuidade. Figura: `docs/fase-2-avaliacao/figuras/piloto_factivel_por_ausencia.png` (G1 à esquerda, dois melhores do piloto à direita).
 
 Consequência: com a SPEC atual, a resposta à pergunta científica seria trivial. Ver a decisão pendente "Factível por ausência" em DECISIONS.md.
 
@@ -30,7 +30,7 @@ Consequência: com a SPEC atual, a resposta à pergunta científica seria trivia
 
 Mesmo GA e mesmas seeds-base; fitness = −(V_conn + V_river + V_mountain + V_presence), brutas. Exigência: maior rio válido ≥ 16 células, maior cadeia de montanhas ≥ 8.
 
-**No G1** (`configs/phase2-g1-feasibility.json`, 2000 mapas por tamanho): `V_presence` > 0 em 100% dos mapas. Maior rio válido: média 3,2 células no 32×32 (máximo 12, abaixo das 16 exigidas) e 4,9 no 64×64 (máximo 15, para 32 exigidas). Maior cadeia de montanhas: mediana 10 no 32×32 e 28 no 64×64.
+**No G1** (`configs/fase-2/g1-feasibility.json`, 2000 mapas por tamanho): `V_presence` > 0 em 100% dos mapas. Maior rio válido: média 3,2 células no 32×32 (máximo 12, abaixo das 16 exigidas) e 4,9 no 64×64 (máximo 15, para 32 exigidas). Maior cadeia de montanhas: mediana 10 no 32×32 e 28 no 64×64.
 
 **GA, 100 mil gerações, parando no primeiro factível** (`configs/pilot-presence-32-long.json`):
 
@@ -44,7 +44,7 @@ Mesmo GA e mesmas seeds-base; fitness = −(V_conn + V_river + V_mountain + V_pr
 
 **Leitura:** com a exigência, o problema deixa de ser trivial. O GA chega a factível em 4 de 5 seeds, gastando de 17 a 37 mil gerações, e o WFC puro (G1) nunca chega. A conectividade volta a pesar: o rio longo pode separar as âncoras (seed 4 000 003).
 
-**Novo atalho observado:** nos mapas finais, o GA tende a encostar o rio na borda do mapa (seeds 4 000 002 e 4 000 003), onde toda ponta é válida. Figura: `docs/figuras/piloto_presenca.png`. Ver a decisão pendente "Rio colado na borda".
+**Novo atalho observado:** nos mapas finais, o GA tende a encostar o rio na borda do mapa (seeds 4 000 002 e 4 000 003), onde toda ponta é válida. Figura: `docs/fase-2-avaliacao/figuras/piloto_presenca.png`. Ver a decisão pendente "Rio colado na borda".
 
 ## Pilotos 3 a 5 — medida do rio (Rio colado na borda, D-032, e variantes)
 
@@ -61,13 +61,13 @@ Mesmo GA, mesmas seeds, 100 mil gerações de WFC, parando no primeiro factível
 - Pilotos 4 e 5: medir pelo maior rio qualquer dá a gradação (o rio vai crescendo e depois as pontas são ligadas), mas a cada brecha fechada o GA acha outra forma artificial que cumpre a letra da regra (contornar lago, fechar anel encostado na borda).
 - Esse comportamento é conhecido na literatura de otimização como *specification gaming*: o otimizador satisfaz a especificação literal, não a intenção. É material para a discussão do TCC.
 
-Figuras: `docs/figuras/piloto_rio_interior.png` (piloto 4) e `docs/figuras/piloto_rio_interior_sem_lago.png` (piloto 5).
+Figuras: `docs/fase-2-avaliacao/figuras/piloto_rio_interior.png` (piloto 4) e `docs/fase-2-avaliacao/figuras/piloto_rio_interior_sem_lago.png` (piloto 5).
 
 As configs dos pilotos 2 a 5 citadas acima foram removidas do repositório depois da D-033, porque dependiam de opções de código que deixaram de existir; para reproduzi-los, use o commit em que rodaram.
 
 ## Piloto 6 — Rio como linha (D-033), orçamento de 300 mil gerações
 
-Config `configs/pilot-riverline-32.json` (uma seed por processo, 2 em paralelo na máquina de nuvem; o tempo é indicativo). Mesmo GA de uma população; fitness = −(V_conn + V_river + V_mountain + V_presence), brutas.
+Config `configs/fase-2/pilot-riverline-32.json` (uma seed por processo, 2 em paralelo na máquina de nuvem; o tempo é indicativo). Mesmo GA de uma população; fitness = −(V_conn + V_river + V_mountain + V_presence), brutas.
 
 | Seed-base | Primeiro factível (geração de WFC) | Tempo | Situação final do melhor |
 |---|---|---|---|
@@ -77,11 +77,11 @@ Config `configs/pilot-riverline-32.json` (uma seed por processo, 2 em paralelo n
 | 4 000 004 | nenhum em 300 mil | 295 s | rio em linha de 16, **2 pontas soltas**; cadeia 8 |
 | 4 000 005 | 266 783 | 271 s | factível: rio de 16 da borda de cima até a borda esquerda; cadeia 8 |
 
-**Leitura:** as formas agora são de rio (figura `docs/figuras/piloto_rio_linha.png`). O GA de uma população chega a factível em 2 de 5 seeds dentro do orçamento do artigo (300 mil gerações). Nas outras 3, só falta ligar 1 ou 2 pontas a uma foz: a ponta solta custa 1 esteja a 1 ou a 10 células da borda, então o último passo não tem gradação. Lembrete: este é o GA de uma população (o papel da infactível); o FI-2Pop (Fase 5) é o método proposto.
+**Leitura:** as formas agora são de rio (figura `docs/fase-2-avaliacao/figuras/piloto_rio_linha.png`). O GA de uma população chega a factível em 2 de 5 seeds dentro do orçamento do artigo (300 mil gerações). Nas outras 3, só falta ligar 1 ou 2 pontas a uma foz: a ponta solta custa 1 esteja a 1 ou a 10 células da borda, então o último passo não tem gradação. Lembrete: este é o GA de uma população (o papel da infactível); o FI-2Pop (Fase 5) é o método proposto.
 
 ## Piloto 7 — Ponta solta graduada pela distância (D-034), fitness bruta
 
-Mesma config do piloto 6 (`configs/pilot-riverline-32.json`), código com D-034. Fitness = −Σ violações **brutas**.
+Mesma config do piloto 6 (`configs/fase-2/pilot-riverline-32.json`), código com D-034. Fitness = −Σ violações **brutas**.
 
 **Resultado: 0 de 5 factíveis em 300 mil gerações.** Em todas as seeds o melhor final tem `V_river` = 0 e `V_presence` entre 7 e 13: rios curtos e válidos (3 a 9 células) junto à borda. Na soma bruta, uma ponta solta no meio do mapa custa até ~15, e cada célula de rio rende só 1 de presença; crescer o rio deixa de compensar.
 
@@ -89,7 +89,7 @@ Isso é efeito da escala bruta, que os pilotos usavam por conveniência. A fitne
 
 ## Calibração provisória (SPEC 3.1)
 
-`configs/calibration-provisional.json`: 200 mapas G1 por tamanho, seeds 5 000 000 a 5 000 199 (fora de qualquer experimento). Percentil 95 das violações brutas (divisores da normalização):
+`configs/fase-3/calibration.json`: 200 mapas G1 por tamanho, seeds 5 000 000 a 5 000 199 (fora de qualquer experimento). Percentil 95 das violações brutas (divisores da normalização):
 
 | Tamanho | `V_conn` | `V_river` | `V_mountain` | `V_presence` |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ Isso é efeito da escala bruta, que os pilotos usavam por conveniência. A fitne
 
 ## Piloto 8 — fitness normalizada (a do FI-2Pop)
 
-`configs/pilot-normalized-32.json`: mesmo GA, fitness = −(N_conn + N_river + N_mountain + N_presence) com os divisores do 32×32 acima.
+`configs/fase-2/pilot-normalized-32.json`: mesmo GA, fitness = −(N_conn + N_river + N_mountain + N_presence) com os divisores do 32×32 acima.
 
 | Seed-base | Primeiro factível (geração de WFC) | Situação final do melhor |
 |---|---|---|
@@ -110,4 +110,6 @@ Isso é efeito da escala bruta, que os pilotos usavam por conveniência. A fitne
 | 4 000 004 | 79 726 | factível: rio válido de 19, cadeia 8 |
 | 4 000 005 | nenhum em 300 mil | rio em linha de 16, falta 1 célula para uma ponta |
 
-**Leitura:** com a fitness que o FI-2Pop vai usar, o GA de uma população chega a factível em 3 de 5 seeds dentro do orçamento do artigo, com rios naturais que vão de borda a borda pelo interior (figura `docs/figuras/piloto_normalizado.png`). As duas restantes terminam a 1 e 5 células de distância. Com a escala normalizada, a D-034 funciona como pretendido: a gradação ajuda a fechar as pontas sem desestimular o crescimento do rio.
+**Leitura:** com a fitness que o FI-2Pop vai usar, o GA de uma população chega a factível em 3 de 5 seeds dentro do orçamento do artigo, com rios naturais que vão de borda a borda pelo interior (figura `docs/fase-2-avaliacao/figuras/piloto_normalizado.png`). As duas restantes terminam a 1 e 5 células de distância. Com a escala normalizada, a D-034 funciona como pretendido: a gradação ajuda a fechar as pontas sem desestimular o crescimento do rio.
+
+Os pilotos 9 em diante (64×64) estão em `docs/fase-3-baselines/PILOTOS_64.md`.

@@ -24,6 +24,7 @@ namespace Wfc.IO
             v["riverEndpointGap"] = e.RiverEndpointGap;
             v["V_mountain"] = e.VMountain;
             v["V_presence"] = e.VPresence;
+            if (e.WfcFailed) return; // sem valores normalizados nem métricas: soma infinita (D-036)
             v["N_conn"] = e.NConn;
             v["N_river"] = e.NRiver;
             v["N_mountain"] = e.NMountain;

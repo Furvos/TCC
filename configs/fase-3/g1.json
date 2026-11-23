@@ -1,0 +1,13 @@
+{
+  "name": "phase3-g1",
+  "group": "G1",
+  "tileset": "configs/tileset.json",
+  "normalization": "configs/normalization.json",
+  "sizes": [32, 64],
+  "seedStart": 10000001,
+  "seedCount": 30,
+  "parallelism": 1,
+  "saveMaps": true,
+  "solver": { "maxBacktracksPerAttempt": 1000, "maxRestarts": 4 },
+  "anchors": { "oppositeHalves": true, "minDistance": null }
+}

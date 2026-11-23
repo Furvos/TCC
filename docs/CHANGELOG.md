@@ -2,9 +2,20 @@
 
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
+## 2026-11-23 — Teto da normalização (D-036) e pastas por fase
+
+- Normalização sem teto: cada violação normalizada = bruta ÷ divisor, sem limite em 1. `ViolationSum` ≥ 0; WFC falho → soma +∞ (antes: 1 em cada violação). Opção `Cap` mantida só para reproduzir pilotos antigos (`configs/fase-2/pilot-normalized-32.json` fixa `"cap": true`).
+- Documentação reorganizada por fase (`docs/fase-0-especificacao` a `docs/fase-3-baselines`, `docs/coordenacao`, `docs/referencias`), com um README por fase e um índice em `docs/README.md`. Configs em `configs/fase-1` a `configs/fase-3`; `tileset.json` e `normalization.json` continuam em `configs/`. Os nomes internos das configs (e portanto as pastas em `results/`) não mudaram. Caminhos citados nos documentos foram atualizados.
+
+## 2026-11-23 — Fase 3: calibração oficial e G1
+
+- `configs/normalization.json` **congelado**: divisores da SPEC 3.1 (iguais aos provisórios). A config da calibração provisória passou a ser a oficial (`configs/fase-3/calibration.json`).
+- Comando `run` (`src/Wfc.Experiments/Baselines.cs`): G1 e G2 dirigidos por config, com `runs.csv`, `summary.json` e mapas por execução. Geração 1 do G2 = mapa do G1.
+- `configs/fase-3/g1.json`: seeds-base dos experimentos 10 000 001 a 10 000 030.
+
 ## 2026-11-23 — Calibração provisória e piloto normalizado
 
-- `configs/calibration-provisional.json` e `configs/pilot-normalized-32.json`. O comando `pilot` aceita `normalization` (divisores da SPEC 3.1); com ela, fitness = −Σ violações normalizadas.
+- `configs/fase-3/calibration.json` e `configs/fase-2/pilot-normalized-32.json`. O comando `pilot` aceita `normalization` (divisores da SPEC 3.1); com ela, fitness = −Σ violações normalizadas.
 
 ## 2026-11-23 — Ponta solta graduada pela distância (D-034)
 
@@ -14,7 +25,7 @@ Mudanças de código, formato e métricas. Mudança de métrica depois do iníci
 
 - `V_river` (b) passa a cobrar todo componente sem forma de linha (anel ou bifurcação). Campo `RiverClosedLoops` renomeado para `RiverNotLine`.
 - Presença medida pelo maior rio em linha (`LongestRiverLine`), com comprimento sem células vizinhas de borda e lago. As opções experimentais `CountAnyRiver` e `ExcludeLakeAdjacent` foram removidas (a D-033 incorpora as duas).
-- Configs dos pilotos 2 a 5 removidas: dependiam de código que mudou. Para reproduzi-los, use o commit em que rodaram. Config nova: `configs/pilot-riverline-32.json`.
+- Configs dos pilotos 2 a 5 removidas: dependiam de código que mudou. Para reproduzi-los, use o commit em que rodaram. Config nova: `configs/fase-2/pilot-riverline-32.json`.
 
 ## 2026-11-22 — Rio colado na borda (D-032)
 

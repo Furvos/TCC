@@ -325,12 +325,12 @@ namespace Wfc.Evaluation.Tests
             Assert.True(e.WfcFailed);
             Assert.Equal(1, e.VWfc);
             Assert.False(e.Feasible);
-            Assert.Equal(4.0, e.ViolationSum, 12); // conn + river + mountain + presence, todas no pior valor
+            Assert.True(double.IsPositiveInfinity(e.ViolationSum)); // fica atrás de qualquer mapa (D-036)
             Assert.True(double.IsNaN(e.Quality));
         }
 
         [Fact]
-        public void Normalization_DividesAndCaps()
+        public void Normalization_DividesWithoutCap()
         {
             var m = AsciiMap.Parse(
                 "########",
@@ -340,10 +340,14 @@ namespace Wfc.Evaluation.Tests
             // Brutas: V_conn = 2, V_river = 1, V_mountain = 0.
             var e = m.Evaluate(new ViolationNormalization { Conn = 4, River = 0.5, Mountain = 3 });
             Assert.Equal(0.5, e.NConn, 12);   // 2/4
-            Assert.Equal(1.0, e.NRiver, 12);  // 1/0,5 = 2 → limitado a 1
+            Assert.Equal(2.0, e.NRiver, 12);  // 1/0,5 = 2, sem teto (D-036)
             Assert.Equal(0.0, e.NMountain, 12);
-            Assert.Equal(1.5, e.ViolationSum, 12);
+            Assert.Equal(2.5, e.ViolationSum, 12);
             Assert.False(e.Feasible); // normalização não muda a factibilidade
+
+            // Com o teto antigo (D-012 original), a mesma violação ficaria em 1.
+            var capped = m.Evaluate(new ViolationNormalization { Conn = 4, River = 0.5, Mountain = 3, Cap = true });
+            Assert.Equal(1.0, capped.NRiver, 12);
         }
     }
 }

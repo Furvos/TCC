@@ -1,6 +1,6 @@
 # TASKS
 
-Última atualização: 2026-11-22 (Fase 1 implementada; aguardando portão).
+Última atualização: 2026-11-23 (Fase 3 em andamento: G2 32×32).
 
 ## Trilha principal
 
@@ -11,13 +11,13 @@
 | 0 | Decisão 3 — restrições globais | aprovado | |
 | 0 | Decisão 4 — função de qualidade | aprovado (D-016 Manhattan confirmada) | |
 | 0 | Decisão 5 — tamanhos de mapa | aprovado (D-017: 32×32 e 64×64; ≥256×256 na Fase 8) | |
-| 0 | Decisão 6 — orçamento | pendente | benchmark da Fase 1 |
+| 0 | Decisão 6 — orçamento | aprovado em duas etapas (D-037) | 64×64 na Fase 5 |
 | 0 | Portão: SPEC aprovada (exceto orçamento, que fecha após a Fase 1) | aprovado (22/11) | |
 | 1 | Estrutura do repositório na raiz | feito | |
 | 1 | `Wfc.Core` (PCG32, tileset, layout, solver com backtracking, pesos por célula) | feito | |
 | 1 | Testes obrigatórios (24 testes) | feito: verdes no substituto (nuvem) e no xUnit real (Windows, 22/11) | |
 | 1 | Formato de mapa v1, JSON Schema, `/samples`, prévia PNG | feito | |
-| 1 | Benchmark (`docs/BENCHMARK_FASE1.md`) | feito: nuvem e Windows (oficial) | |
+| 1 | Benchmark (`docs/fase-1-wfc/BENCHMARK.md`) | feito: nuvem e Windows (oficial) | |
 | 1 | Decisão D-026: backtracking vira descritivo; entra custo computacional | aprovado (opção A) | |
 | 1 | Portão da Fase 1 | aprovado (22/11) | |
 | 2 | Avaliação (`Wfc.Evaluation`): conectividade, violações, qualidade, métricas de conjunto | feito | |
@@ -36,8 +36,18 @@
 | 2 | Piloto 8 (fitness normalizada): 3 de 5 factíveis em 300 mil gerações | feito | |
 | 2 | Conectividade quase total no G1 | retirada da fila (resolvida pelas D-031 e D-033) | |
 | 2 | Diferença entre padrões 2×2 (D-035): Jensen–Shannon | aprovado | |
-| 2 | Portão da Fase 2 | aguardando ok | Nícolas |
-| 3 | Baselines G1 e G2; lote de calibração das violações | não iniciada | Fase 2 |
+| 2 | Portão da Fase 2 | aprovado (23/11) | |
+| 3 | Calibração oficial congelada (`configs/normalization.json`) | feito (23/11) | |
+| 3 | Runner da Fase 3 (`run`, G1 e G2) | feito | |
+| 3 | G1 oficial: 30 seeds × {32, 64} (`docs/fase-3-baselines/RESULTADOS.md`) | feito | |
+| 3 | Análise do 0,0 backtracks antigo | feito | |
+| 3 | Pilotos 9 e 10 (64×64): com teto, mapa vazio; sem teto, rio e montanha | feito | |
+| 3 | Teto da normalização (D-036): sem teto | feito | |
+| 3 | Pastas por fase em `docs/` e `configs/` | feito | |
+| 3 | Piloto 11 (64×64, sem teto, 300 mil gerações): nenhum factível; rio parou em 19–22 de 32 | feito | |
+| 3 | Orçamento em duas etapas (D-037): 300 mil no 32×32; 64×64 após piloto do FI-2Pop | aprovado (23/11) | |
+| 3 | G2 32×32: 30 seeds, N = 300 mil | em andamento | |
+| 3 | G2 64×64: 30 seeds | aguardando | orçamento do 64×64 (Fase 5) |
 | 4 | Base evolutiva (`Wfc.Evolution`) | não iniciada | Fase 3 |
 | 5 | FI-2Pop-WFC (G3) | não iniciada | Fase 4 |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |

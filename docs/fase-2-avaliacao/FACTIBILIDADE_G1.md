@@ -1,11 +1,11 @@
 # Fase 2 — Factibilidade do G1 (checagem da SPEC 3.2)
 
-> **Atenção:** as tabelas das seções "Resultado" e "Variantes" são da primeira medição, antes das D-031 a D-034 (presença, rio como linha, ponta graduada). Os valores de `V_river` mudaram de escala depois disso; os números atuais estão na seção "Tabela de exemplo" e em `docs/PILOTO_FACTIBILIDADE.md`. O 0% de factíveis se manteve em todas as versões.
+> **Atenção:** as tabelas das seções "Resultado" e "Variantes" são da primeira medição, antes das D-031 a D-034 (presença, rio como linha, ponta graduada). Os valores de `V_river` mudaram de escala depois disso; os números atuais estão na seção "Tabela de exemplo" e em `docs/fase-2-avaliacao/PILOTOS.md`. O 0% de factíveis se manteve em todas as versões.
 
-Execução de 22/11/2026 na máquina de nuvem do Claude (Linux x64, .NET 8). Config `configs/phase2-g1-feasibility.json`: G1, seeds 3 000 000 a 3 001 999 (2000 por tamanho), violações **brutas** (sem normalização; a calibração é da Fase 3). Comando:
+Execução de 22/11/2026 na máquina de nuvem do Claude (Linux x64, .NET 8). Config `configs/fase-2/g1-feasibility.json`: G1, seeds 3 000 000 a 3 001 999 (2000 por tamanho), violações **brutas** (sem normalização; a calibração é da Fase 3). Comando:
 
 ```bash
-dotnet run --project src/Wfc.Experiments -c Release -- feasibility configs/phase2-g1-feasibility.json
+dotnet run --project src/Wfc.Experiments -c Release -- feasibility configs/fase-2/g1-feasibility.json
 ```
 
 ## Resultado

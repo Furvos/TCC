@@ -70,7 +70,7 @@ Um mapa é factível se e somente se todas as violações são zero.
 
 | Violação | Definição (valor bruto) |
 |---|---|
-| `V_wfc` | 1 se o WFC não fechou o mapa dentro do limite de backtracking; 0 caso contrário. Com `V_wfc` = 1, as demais recebem o pior valor normalizado (1). |
+| `V_wfc` | 1 se o WFC não fechou o mapa dentro do limite de backtracking; 0 caso contrário. Com `V_wfc` = 1, a soma das violações normalizadas é +∞ (o mapa fica atrás de qualquer outro; D-014, ajustada pela D-036). |
 | `V_conn` | Número mínimo de células não navegáveis que um caminho do spawn ao objetivo teria de atravessar (vizinhança de 4). Zero quando há caminho. |
 | `V_river` | Soma de: (a) para cada extremidade de rio que não encosta em `lake` nem em `border`, as células que faltam para encostar (distância em vizinhança de 4 até a foz mais próxima − 1; mínimo 1; D-034); (b) componentes de rio **sem forma de linha** — anel ou bifurcação, encostados ou não em `lake`/`border` (D-033; antes: só laços sem contato com foz) —, exceto os que já têm bloco 2×2; (c) blocos 2×2 formados só por `river`. |
 | `V_mountain` | Número de componentes de `mountain` (vizinhança de 4) com menos de 4 células. |
@@ -80,13 +80,13 @@ Definições auxiliares:
 - **Componente de rio:** conjunto de células `river` conectadas por vizinhança de 4.
 - **Extremidade:** célula `river` com no máximo um vizinho `river`. Uma célula isolada conta como uma extremidade.
 - Rio válido = linha que liga lago ou borda a lago ou borda (D-033): componente sem bifurcação (nenhuma célula com 3+ vizinhas rio), sem anel e sem bloco 2×2, com as pontas em `lake` ou `border`.
-- Sem `V_presence`, um mapa sem rios e sem montanhas seria factível por vacuidade; o piloto da D-029 mostrou que o GA vai direto para esse atalho (`docs/PILOTO_FACTIBILIDADE.md`).
+- Sem `V_presence`, um mapa sem rios e sem montanhas seria factível por vacuidade; o piloto da D-029 mostrou que o GA vai direto para esse atalho (`docs/fase-2-avaliacao/PILOTOS.md`).
 
 ### 3.1 Normalização e pesos
 
-- Cada violação bruta é dividida pelo percentil 95 observado num **lote de calibração**: 200 mapas do G1 por tamanho de mapa, com seeds que não entram em nenhum experimento. O resultado é limitado a 1.
+- Cada violação bruta é dividida pelo percentil 95 observado num **lote de calibração**: 200 mapas do G1 por tamanho de mapa, com seeds que não entram em nenhum experimento. **Sem teto** (Teto da normalização, D-036): o resultado pode passar de 1. Divisores congelados em `configs/normalization.json`.
 - Se o percentil 95 de alguma violação for 0, usa-se 1 como divisor.
-- Pesos iguais (1) para `V_conn`, `V_river`, `V_mountain` e `V_presence`. Soma das violações de um mapa: entre 0 e 4.
+- Pesos iguais (1) para `V_conn`, `V_river`, `V_mountain` e `V_presence`. Soma das violações normalizadas de um mapa: ≥ 0, sem limite superior (~4 para um mapa típico do G1, que fica perto do percentil 95 em cada violação).
 - Os divisores são medidos uma vez, registrados em `/configs` e congelados antes dos experimentos.
 - A normalização não altera a factibilidade; só a ordenação dos infactíveis (G3) e a penalidade (G4).
 
@@ -123,9 +123,12 @@ Justificativa:
 - 128×128 (16× as células de um 32×32) foi descartado: com orçamento comparável ao do artigo, 30 runs por grupo não caberiam no prazo do TCC.
 - Projeção a confirmar na Fase 1 (não é medição): se a meta de ≤ 20 ms por mapa 32×32 for atingida, 300 mil gerações de WFC levam ~100 min por run; o 64×64 deve custar de 4× a 5× mais por mapa. O orçamento (seção 6) pode ser diferente por tamanho, desde que seja o mesmo entre os grupos.
 
-## 6. Orçamento — pendente (depois da decisão sobre backtracking; ver DECISIONS, pendentes)
+## 6. Orçamento — aprovado em duas etapas (D-037)
 
-Medido em número de gerações de WFC (não em épocas), igual para G2, G3 e G4. Valor proposto a partir do benchmark da Fase 1. Referência do artigo: 6 mil épocas × 50 = 300 mil gerações em mapas 15×15.
+Medido em gerações de WFC por execução (não em épocas), igual para G2, G3 e G4 em cada tamanho.
+
+- **32×32: 300 mil gerações** (o orçamento de Bailly & Levieux, 2022). Custo medido: ~1,4 ms por geração no Windows (WFC + avaliação), ~7 min por execução.
+- **64×64: a decidir depois de um piloto do FI-2Pop (Fase 5).** O GA de uma população não chegou a factível em 300 mil gerações no 64×64 (piloto 11, `docs/fase-3-baselines/PILOTOS_64.md`); 300 mil custariam ~52 min por execução, e 1 milhão, ~2,9 h. O G2 64×64 roda depois dessa decisão.
 
 ## 7. Grupos experimentais (resumo)
 
@@ -151,4 +154,4 @@ Métricas comparadas entre os grupos na Fase 6:
 | **Custo computacional (D-026)** | Gerações de WFC consumidas até o primeiro mapa factível de cada run (G2: índice do primeiro factível; G3 e G4: gerações acumuladas até o primeiro indivíduo factível; G1 não se aplica, pois gera um mapa só) e tempo de parede da run. |
 | Tempo de processamento | Tempo por geração de WFC e por run. |
 
-O **custo de backtracking** (contradições, backtracks e recomeços) continua registrado em cada mapa, mas é **resultado descritivo**, não métrica comparada: na Fase 1 foi zero em 21 000 mapas com o tileset aprovado (D-026, `docs/BENCHMARK_FASE1.md`).
+O **custo de backtracking** (contradições, backtracks e recomeços) continua registrado em cada mapa, mas é **resultado descritivo**, não métrica comparada: na Fase 1 foi zero em 21 000 mapas com o tileset aprovado (D-026, `docs/fase-1-wfc/BENCHMARK.md`).

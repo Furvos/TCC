@@ -1,5 +1,5 @@
 {
-  "name": "calibration-provisional",
+  "name": "calibration-official",
   "tileset": "configs/tileset.json",
   "sizes": [32, 64],
   "seedStart": 5000000,

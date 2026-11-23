@@ -5,8 +5,9 @@ using Wfc.Core.Layout;
 namespace Wfc.Evaluation
 {
     /// <summary>
-    /// Divisores da normalização das violações (SPEC 3.1). Cada violação bruta é dividida pelo seu divisor
-    /// e limitada a 1. Os valores reais vêm do lote de calibração (Fase 3); o padrão 1 deixa a escala bruta.
+    /// Divisores da normalização das violações (SPEC 3.1). Cada violação bruta é dividida pelo seu divisor, sem
+    /// teto (Teto da normalização, D-036). Os valores reais vêm da calibração (configs/normalization.json); o padrão 1
+    /// deixa a escala bruta.
     /// </summary>
     public sealed class ViolationNormalization
     {
@@ -14,6 +15,13 @@ namespace Wfc.Evaluation
         public double River { get; set; } = 1;
         public double Mountain { get; set; } = 1;
         public double Presence { get; set; } = 1;
+
+        /// <summary>
+        /// Limitar cada violação normalizada a 1, como na versão original da SPEC 3.1 (D-012). Desligado desde a
+        /// D-036: com o teto, a busca perdia a gradação quando uma violação passava do divisor (piloto 9, 64×64).
+        /// Mantido só para reproduzir pilotos antigos.
+        /// </summary>
+        public bool Cap { get; set; }
 
         public static ViolationNormalization Identity => new ViolationNormalization();
     }
@@ -80,8 +88,11 @@ namespace Wfc.Evaluation
         public double NMountain { get; internal set; }
         public double NPresence { get; internal set; }
 
-        /// <summary>Σ violações normalizadas (pesos iguais), entre 0 e 4. Fitness da população infactível = −ViolationSum.</summary>
-        public double ViolationSum => NConn + NRiver + NMountain + NPresence;
+        /// <summary>
+        /// Σ violações normalizadas (pesos iguais), ≥ 0 e sem teto (D-036). Fitness da população infactível = −ViolationSum.
+        /// Se o WFC falhou, +∞: o mapa fica atrás de qualquer outro (D-014, ajustada pela D-036).
+        /// </summary>
+        public double ViolationSum => WfcFailed ? double.PositiveInfinity : NConn + NRiver + NMountain + NPresence;
 
         /// <summary>Factível ⇔ todas as violações brutas são zero.</summary>
         public bool Feasible => !WfcFailed && VConn == 0 && VRiver == 0 && VMountain == 0 && VPresence == 0;
@@ -168,8 +179,8 @@ namespace Wfc.Evaluation
         public int Height => _h;
 
         /// <summary>
-        /// Avalia um mapa. tiles = null quando o WFC falhou (V_wfc = 1): as demais violações recebem o
-        /// pior valor normalizado (1) e os valores brutos ficam em −1 (D-014).
+        /// Avalia um mapa. tiles = null quando o WFC falhou (V_wfc = 1): os valores brutos ficam em −1, os
+        /// normalizados em 1 e a soma em +∞ (D-014, ajustada pela D-036).
         /// </summary>
         public MapEvaluation Evaluate(int[]? tiles, GridPoint spawn, GridPoint goal)
         {
@@ -193,20 +204,20 @@ namespace Wfc.Evaluation
             e.VPresence = System.Math.Max(0, Presence.RiverMinLength - e.LongestRiverLine)
                         + System.Math.Max(0, Presence.MountainMinSize - e.LargestMountain);
 
-            e.NConn = Normalize(e.VConn, Normalization.Conn);
-            e.NPresence = Normalize(e.VPresence, Normalization.Presence);
-            e.NRiver = Normalize(e.VRiver, Normalization.River);
-            e.NMountain = Normalize(e.VMountain, Normalization.Mountain);
+            e.NConn = Normalize(e.VConn, Normalization.Conn, Normalization.Cap);
+            e.NPresence = Normalize(e.VPresence, Normalization.Presence, Normalization.Cap);
+            e.NRiver = Normalize(e.VRiver, Normalization.River, Normalization.Cap);
+            e.NMountain = Normalize(e.VMountain, Normalization.Mountain, Normalization.Cap);
 
             if (e.HasPath) QualityScores(tiles, e);
             return e;
         }
 
-        private static double Normalize(int raw, double divisor)
+        private static double Normalize(int raw, double divisor, bool cap)
         {
             if (raw <= 0) return 0;
             double d = divisor > 0 ? divisor : 1;
-            return System.Math.Min(1.0, raw / d);
+            return cap ? System.Math.Min(1.0, raw / d) : raw / d;
         }
 
         private GridPoint P(int c) => new GridPoint(c % _w, c / _w);

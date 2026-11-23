@@ -1,0 +1,20 @@
+{
+  "_comment": "Divisores da normalização (SPEC 3.1, D-012): percentil 95 (nearest-rank) das violações brutas em 200 mapas G1 por tamanho, seeds 5 000 000 a 5 000 199 (fora de qualquer experimento). Percentil 95 igual a 0 → divisor 1. CONGELADO em 2026-11-23: não alterar durante os experimentos (regra 3 do prompt de coordenação). Usados SEM teto (Teto da normalização, D-036): violação normalizada = bruta ÷ divisor, pode passar de 1.",
+  "frozenOn": "2026-11-23",
+  "source": "configs/calibration.json",
+  "commit": "uncommitted",
+  "divisors": {
+    "32": {
+      "conn": 1,
+      "river": 184,
+      "mountain": 9,
+      "presence": 20
+    },
+    "64": {
+      "conn": 1,
+      "river": 839,
+      "mountain": 27,
+      "presence": 30
+    }
+  }
+}

@@ -4,7 +4,7 @@ Execução de 22/11/2026, G1 (uma execução do WFC por seed-base, com borda e �
 
 ## Resultado oficial — Windows do Nícolas
 
-Windows 10 (build 19045), x64, 4 processadores lógicos, .NET 8.0.21, Release, commit `8bbd8ca`. Config `configs/phase1-benchmark.json` (500 seeds por tamanho, 30 de aquecimento).
+Windows 10 (build 19045), x64, 4 processadores lógicos, .NET 8.0.21, Release, commit `8bbd8ca`. Config `configs/fase-1/benchmark.json` (500 seeds por tamanho, 30 de aquecimento).
 
 | Área interna | Média (ms) | Desvio (ms) | Mediana (ms) | p95 (ms) | Mín. (ms) | Máx. (ms) | Sucesso | Contradições / backtracks |
 |---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Meta (≤ 20 ms em média no 32×32): **atingida**. A mediana é igual à da nuv
 
 **Ambiente:** máquina virtual de nuvem do Claude, Ubuntu 24.04, x64, 2 vCPUs Intel Xeon 2,1 GHz, .NET 8.0.34, Release, uma thread. Os números oficiais são os do Windows, acima.
 
-Configs: `configs/phase1-benchmark.json` (seeds 1 000 000 a 1 000 499, 30 de aquecimento) e `configs/phase1-contradiction-check.json` (seeds 2 000 000 a 2 009 999). Limites do solver: 1000 backtracks por tentativa, 4 recomeços. Tempo medido dentro do solver (Stopwatch), sem a escrita em disco.
+Configs: `configs/fase-1/benchmark.json` (seeds 1 000 000 a 1 000 499, 30 de aquecimento) e `configs/fase-1/contradiction-check.json` (seeds 2 000 000 a 2 009 999). Limites do solver: 1000 backtracks por tentativa, 4 recomeços. Tempo medido dentro do solver (Stopwatch), sem a escrita em disco.
 
 ## Tempo por mapa (500 seeds por tamanho)
 
@@ -52,8 +52,8 @@ Peso relativo no tileset (para comparar): grass 30,9% · forest 18,6% · path 12
 ## Como reproduzir
 
 ```bash
-dotnet run --project src/Wfc.Experiments -c Release -- bench configs/phase1-benchmark.json
-dotnet run --project src/Wfc.Experiments -c Release -- bench configs/phase1-contradiction-check.json
+dotnet run --project src/Wfc.Experiments -c Release -- bench configs/fase-1/benchmark.json
+dotnet run --project src/Wfc.Experiments -c Release -- bench configs/fase-1/contradiction-check.json
 ```
 
 Saída em `results/<nome da config>/` (`runs.csv` por mapa e `summary.json` com ambiente, commit e estatísticas).
