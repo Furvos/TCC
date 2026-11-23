@@ -123,12 +123,12 @@ Justificativa:
 - 128×128 (16× as células de um 32×32) foi descartado: com orçamento comparável ao do artigo, 30 runs por grupo não caberiam no prazo do TCC.
 - Projeção a confirmar na Fase 1 (não é medição): se a meta de ≤ 20 ms por mapa 32×32 for atingida, 300 mil gerações de WFC levam ~100 min por run; o 64×64 deve custar de 4× a 5× mais por mapa. O orçamento (seção 6) pode ser diferente por tamanho, desde que seja o mesmo entre os grupos.
 
-## 6. Orçamento — aprovado em duas etapas (D-037)
+## 6. Orçamento — aprovado (D-037, D-041)
 
 Medido em gerações de WFC por execução (não em épocas), igual para G2, G3 e G4 em cada tamanho.
 
 - **32×32: 300 mil gerações** (o orçamento de Bailly & Levieux, 2022). Custo medido: ~1,4 ms por geração no Windows (WFC + avaliação), ~7 min por execução.
-- **64×64: a decidir depois de um piloto do FI-2Pop (Fase 5).** O GA de uma população não chegou a factível em 300 mil gerações no 64×64 (piloto 11, `docs/fase-3-baselines/PILOTOS_64.md`); 300 mil custariam ~52 min por execução, e 1 milhão, ~2,9 h. O G2 64×64 roda depois dessa decisão.
+- **64×64: 300 mil gerações** (Orçamento do 64×64, D-041), o mesmo do 32×32. No piloto do FI-2Pop (`docs/fase-5-fi2pop/PILOTO_64.md`), nenhuma das 2 seeds chegou a factível em 300 mil gerações (uma terminou a 0,017), e as duas ainda melhoravam. Custo: ~52 min por execução no Windows.
 
 ## 7. Grupos experimentais (resumo)
 

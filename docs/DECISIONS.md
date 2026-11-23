@@ -45,17 +45,17 @@ Espelha o documento "Registro de decisões — FI-2Pop-WFC (TCC)" no claude.ai, 
 | D-038 | **Teste de sanidade adaptado** | 2026-11-23 | E | O teste de sanidade da Fase 4 compara o GA de uma população (fitness = −soma das violações normalizadas, o papel da população infactível do FI-2Pop) com o G2, nas mesmas 10 seeds de piloto (4 000 001 a 4 000 010) e com o mesmo orçamento (300 mil gerações, 32×32): o GA deve reduzir mais as violações e chegar a factíveis. Curvas com mediana e quartis. | O teste do prompt: GA com fitness = qualidade, só nos factíveis, contra aleatório best-of-N. | O best-of-N não gera nenhum factível (0 em 9 milhões no G2), então uma comparação de qualidade entre factíveis não teria o que comparar. A qualidade só é otimizada pela população factível do FI-2Pop (Fase 5). |
 | D-039 | **Tamanho e reprodução das duas populações** | 2026-11-23 | P | FI-2Pop: 50 filhos por época no total, divididos 25/25 quando as duas populações existem (se uma estiver vazia, a outra gera os 50). Cada população nova = filhos que chegaram a ela + 10 melhores dela mesma, limitada a 60 (os melhores). Consequência: uma população que já tem indivíduos nunca esvazia. | (B) filhos proporcionais ao tamanho; (C) duas populações fixas de 60, com 50 filhos cada por época. | Mantém o Algoritmo 1 do artigo dentro de cada população e o mesmo ritmo do GA da Fase 4. A população factível trabalha desde o primeiro mapa factível, mesmo pequena. B demoraria a crescer a factível; C deixaria metade do esforço parado enquanto a factível está vazia. |
 | D-040 | **Desempate na população infactível** | 2026-11-23 | P | Sem desempate: fitness da população infactível = −soma das violações normalizadas (`Fi2PopOptions.InfeasibleQualityTieBreak` = 0). | (B) −soma + 0,01 × qualidade parcial; (C) desempate só entre somas exatamente iguais. | A qualidade é definida só para factíveis (SPEC 4) e a separação dos objetivos é o que caracteriza o FI-2Pop; mantém limpa a comparação com o G4. B mistura os papéis com um peso arbitrário; C quase nunca seria acionado (a soma é contínua). |
+| D-041 | **Orçamento do 64×64** | 2026-11-23 | P | 300 mil gerações de WFC por execução também no 64×64 (completa o Orçamento em duas etapas, D-037). | (B) 600 mil; (C) 1 milhão. | Mesmo orçamento nos dois tamanhos deixa o desenho limpo e responde "o que muda quando o mapa cresce?" com o mesmo esforço. No piloto, o FI-2Pop ficou à frente do GA de uma população nas duas seeds (0,017 × 0,339; 0,426 × 0,477), sem chegar a factível. G2 + G3 no 64×64 custam ~52 h de CPU; B e C, ~104 h e ~172 h. A escala maior é discutida na Fase 8. |
 
 ## Pendentes
 
 
 - ~~Conectividade quase total no G1~~: retirada da fila em 23/11. Com rios e montanhas obrigatórios (D-031, D-033), `V_conn` voltou a pesar na busca (piloto 2, seed 4 000 003).
-- Orçamento do 64×64 (Orçamento em duas etapas, D-037): decidir depois do piloto do FI-2Pop na Fase 5. Pode diferir entre 32×32 e 64×64, mas é igual entre os grupos em cada tamanho.
 
 ## Riscos em aberto
 
 - Factibilidade rara demais (≈0%) ou fácil demais (>~50%) no G1 com as quatro violações juntas; checar na Fase 1 (SPEC 3.2).
 - ~~Backtracking pode continuar perto de zero com este tileset~~ → **confirmado na Fase 1**: zero em 20 000 mapas, com o contador validado num tileset restritivo. Resolvido pela D-026.
 - ~~Meta de ≤ 20 ms por mapa 32×32~~ → atingida: 1,36 ms em média no Windows do Nícolas (1,07 ms na nuvem).
-- Custo do 64×64 pode forçar um orçamento menor nesse tamanho; decidir junto com a decisão 6.
+- ~~Custo do 64×64 pode forçar um orçamento menor nesse tamanho~~ → resolvido: 300 mil nos dois tamanhos (D-041).
 - Pesos iguais entre as notas de qualidade e o limite 4 de `V_mountain` são arbitrários: declarar como limitações no texto.

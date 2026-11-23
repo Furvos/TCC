@@ -11,7 +11,7 @@
 | 0 | Decisão 3 — restrições globais | aprovado | |
 | 0 | Decisão 4 — função de qualidade | aprovado (D-016 Manhattan confirmada) | |
 | 0 | Decisão 5 — tamanhos de mapa | aprovado (D-017: 32×32 e 64×64; ≥256×256 na Fase 8) | |
-| 0 | Decisão 6 — orçamento | aprovado em duas etapas (D-037) | 64×64 na Fase 5 |
+| 0 | Decisão 6 — orçamento | aprovado: 300 mil nos dois tamanhos (D-037, D-041) | |
 | 0 | Portão: SPEC aprovada (exceto orçamento, que fecha após a Fase 1) | aprovado (22/11) | |
 | 1 | Estrutura do repositório na raiz | feito | |
 | 1 | `Wfc.Core` (PCG32, tileset, layout, solver com backtracking, pesos por célula) | feito | |
@@ -48,7 +48,7 @@
 | 3 | Orçamento em duas etapas (D-037): 300 mil no 32×32; 64×64 após piloto do FI-2Pop | aprovado (23/11) | |
 | 3 | G2 32×32: 30 seeds, N = 300 mil: 0 factíveis em 9 milhões | feito | |
 | 3 | Portão da Fase 3 (parcial: G2 64×64 depois da Fase 5) | aprovado (23/11) | |
-| 3 | G2 64×64: 30 seeds | aguardando | orçamento do 64×64 (Fase 5) |
+| 3 | G2 64×64: 30 seeds, 300 mil (D-041) | vai para a Fase 6 (Windows) | |
 | 4 | Base evolutiva (`Wfc.Evolution`): cromossomo, operadores, GA do artigo | feito (usado nos pilotos da Fase 2) | |
 | 4 | Testes unitários do GA (8 testes) | feito | |
 | 4 | Curva do G2 e `analysis/plot_curves.py` | feito | |
@@ -58,7 +58,9 @@
 | 5 | Desempate na população infactível (D-040): sem desempate | aprovado | |
 | 5 | Implementação do FI-2Pop (`Fi2PopWfc`) + 6 testes; G3 no runner com dinâmica populacional | feito | |
 | 5 | Piloto do FI-2Pop no 64×64 (`docs/fase-5-fi2pop/PILOTO_64.md`): nenhum factível em 300 mil; uma seed a 0,017 | feito | |
-| 5 | Decisão: orçamento do 64×64 | pendente | Nícolas |
+| 5 | Orçamento do 64×64 (D-041): 300 mil | aprovado | |
+| 5 | G3 32×32 nas 10 seeds de sanidade + gráficos de dinâmica | em andamento | |
+| 5 | Configs e script da Fase 6 (rodar no Windows) | em andamento | |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |
