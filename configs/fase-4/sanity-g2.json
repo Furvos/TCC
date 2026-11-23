@@ -1,0 +1,25 @@
+{
+  "name": "phase4-sanity-g2",
+  "group": "G2",
+  "tileset": "configs/tileset.json",
+  "normalization": "configs/normalization.json",
+  "sizes": [
+    32
+  ],
+  "seedStart": 4000001,
+  "seedCount": 10,
+  "budgetGenerations": {
+    "32": 300000
+  },
+  "parallelism": 2,
+  "saveMaps": true,
+  "curveEvery": 5000,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  }
+}

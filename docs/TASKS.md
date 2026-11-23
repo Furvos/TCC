@@ -47,9 +47,12 @@
 | 3 | Piloto 11 (64×64, sem teto, 300 mil gerações): nenhum factível; rio parou em 19–22 de 32 | feito | |
 | 3 | Orçamento em duas etapas (D-037): 300 mil no 32×32; 64×64 após piloto do FI-2Pop | aprovado (23/11) | |
 | 3 | G2 32×32: 30 seeds, N = 300 mil: 0 factíveis em 9 milhões | feito | |
-| 3 | Portão da Fase 3 (parcial: G2 64×64 depois da Fase 5) | aguardando ok | Nícolas |
+| 3 | Portão da Fase 3 (parcial: G2 64×64 depois da Fase 5) | aprovado (23/11) | |
 | 3 | G2 64×64: 30 seeds | aguardando | orçamento do 64×64 (Fase 5) |
-| 4 | Base evolutiva (`Wfc.Evolution`) | não iniciada | Fase 3 |
+| 4 | Base evolutiva (`Wfc.Evolution`): cromossomo, operadores, GA do artigo | feito (usado nos pilotos da Fase 2) | |
+| 4 | Testes unitários do GA (8 testes) | feito | |
+| 4 | Curva do G2 e `analysis/plot_curves.py` | feito | |
+| 4 | Teste de sanidade adaptado (D-038): GA × G2, 10 seeds, 300 mil | em andamento | |
 | 5 | FI-2Pop-WFC (G3) | não iniciada | Fase 4 |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |

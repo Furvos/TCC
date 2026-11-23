@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Modo normal (com NuGet): dotnet test -->
+  <ItemGroup Condition="'$(UseXunitShim)' != 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <Compile Remove="ShimEntryPoint.cs" />
+  </ItemGroup>
+
+  <!-- Modo offline: dotnet run -p:UseXunitShim=true -->
+  <PropertyGroup Condition="'$(UseXunitShim)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseXunitShim)' == 'true'">
+    <ProjectReference Include="..\XunitShim\XunitShim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wfc.Core\Wfc.Core.csproj" />
+    <ProjectReference Include="..\..\src\Wfc.IO\Wfc.IO.csproj" />
+    <ProjectReference Include="..\..\src\Wfc.Evaluation\Wfc.Evaluation.csproj" />
+    <ProjectReference Include="..\..\src\Wfc.Evolution\Wfc.Evolution.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\configs\tileset.json" Link="TestData\tileset.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

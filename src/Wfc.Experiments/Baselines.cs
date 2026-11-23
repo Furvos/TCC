@@ -33,6 +33,8 @@ namespace Wfc.Experiments
         /// <summary>Execuções em paralelo (o orçamento é em gerações, então o paralelismo não altera os resultados, só o tempo de parede).</summary>
         public int Parallelism { get; set; } = 1;
         public bool SaveMaps { get; set; } = true;
+        /// <summary>G2: registra a melhor soma até o momento a cada este número de gerações (0 = não registra).</summary>
+        public long CurveEvery { get; set; } = 5000;
         public SolverConfig Solver { get; set; } = new SolverConfig();
         public AnchorConfig Anchors { get; set; } = new AnchorConfig();
 
@@ -83,6 +85,8 @@ namespace Wfc.Experiments
         public double TileEntropy = double.NaN;
         public int Contradictions, Backtracks, Restarts;
         public MapLayout Layout = null!;
+        /// <summary>(gerações, melhor soma normalizada até aqui, factíveis até aqui).</summary>
+        public List<(long gen, double bestSum, int feasible)> Curve = new List<(long, double, int)>();
     }
 
     public static class Baselines
@@ -137,6 +141,8 @@ namespace Wfc.Experiments
                     run.ResultWfcSeed = wfcSeed;
                     run.ResultIndex = i + 1;
                 }
+                if (config.CurveEvery > 0 && n > 1 && ((i + 1) % config.CurveEvery == 0 || i == 0 || i + 1 == n))
+                    run.Curve.Add((i + 1, best.Feasible ? 0.0 : best.ViolationSum, run.FeasibleCount));
             }
             wall.Stop();
             run.Generations = n;
@@ -187,6 +193,15 @@ namespace Wfc.Experiments
 
             var ordered = results.OrderBy(r => r.Size).ThenBy(r => r.SeedBase).ToList();
             WriteCsv(Path.Combine(outDir, "runs.csv"), ordered);
+            if (ordered.Any(r => r.Curve.Count > 0))
+            {
+                var cs = new StringBuilder("group,size,seedBase,generations,bestViolationSum,feasibleSoFar\n");
+                foreach (var r in ordered)
+                    foreach (var (gen, sum, feas) in r.Curve)
+                        cs.Append(r.Group).Append(',').Append(r.Size).Append(',').Append(r.SeedBase).Append(',').Append(gen).Append(',')
+                          .Append(sum.ToString("R", CultureInfo.InvariantCulture)).Append(',').Append(feas).AppendLine();
+                File.WriteAllText(Path.Combine(outDir, "curve.csv"), cs.ToString());
+            }
             if (config.SaveMaps)
             {
                 foreach (var r in ordered)

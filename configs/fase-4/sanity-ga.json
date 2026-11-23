@@ -1,0 +1,44 @@
+{
+  "name": "phase4-sanity-ga",
+  "tileset": "configs/tileset.json",
+  "size": 32,
+  "seeds": [
+    4000001,
+    4000002,
+    4000003,
+    4000004,
+    4000005,
+    4000006,
+    4000007,
+    4000008,
+    4000009,
+    4000010
+  ],
+  "budgetGenerations": 300000,
+  "stopAtFirstFeasible": false,
+  "logEveryEpochs": 100,
+  "ga": {
+    "popMin": 50,
+    "popMax": 60,
+    "crossoverProbability": 0.75,
+    "mutationProbability": 0.04,
+    "tournamentSize": 2,
+    "boostFactor": 1000,
+    "wfc": {
+      "maxBacktracksPerAttempt": 1000,
+      "maxRestarts": 4
+    }
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "normalization": {
+    "conn": 1,
+    "river": 184,
+    "mountain": 9,
+    "presence": 20,
+    "cap": false
+  },
+  "_comment": "Teste de sanidade da Fase 4: GA de uma população (papel da população infactível do FI-2Pop), fitness = -soma das violações normalizadas com os divisores congelados do 32x32 (configs/normalization.json), sem teto (D-036). Mesmas seeds e orçamento de configs/fase-4/sanity-g2.json."
+}
