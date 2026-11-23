@@ -49,6 +49,36 @@ Sobre a conectividade (70% antes, 100% agora): com o tileset aprovado, as célul
 
 ## G2 — WFC best-of-N
 
-Implementado (`configs/fase-3/g2.json` quando o orçamento for decidido). Cada execução gera N mapas com seeds do WFC derivadas da seed-base; **a geração 1 é sempre o mapa do G1** (conferido: 60 de 60 idênticos). Registra o número de factíveis, a geração do primeiro factível e o mapa entregue: o melhor factível por qualidade, ou, sem factível, o de menor soma normalizada de violações (Factibilidade zero no G1, D-029).
+Cada execução gera N mapas com seeds do WFC derivadas da seed-base; **a geração 1 é sempre o mapa do G1** (conferido: 60 de 60 idênticos). O mapa entregue é o melhor factível por qualidade ou, sem factível, o de menor soma normalizada de violações (Factibilidade zero no G1, D-029).
 
-Aguardando o orçamento (decisão 6).
+### G2 32×32 — N = 300 mil (Orçamento em duas etapas, D-037)
+
+`configs/fase-3/g2-32.json`: mesmas 30 seeds-base do G1 (10 000 001 a 10 000 030). Rodado na máquina de nuvem do Claude, 2 execuções em paralelo, 77,6 min no total (~310 s por execução; WFC 0,98 ms e avaliação 0,05 ms por geração).
+
+| Métrica | G1 32×32 | G2 32×32 (N = 300 mil) |
+|---|---|---|
+| Gerações de WFC por execução | 1 | 300 000 |
+| Mapas factíveis entre **todas** as gerações | 0 de 30 | **0 de 9 000 000** |
+| Execuções com algum factível | 0 de 30 | 0 de 30 |
+| Índice de conectividade (mapa entregue) | 100% | 100% |
+| Soma normalizada de violações (média ± dp) | 1,803 ± 0,317 | 0,765 ± 0,043 |
+| `V_river` bruto (média) | 103,4 | 37,6 |
+| `V_mountain` bruto (média) | 4,2 | 0,03 |
+| `V_presence` bruto (média) | 15,6 | 11,1 |
+| Maior rio em linha (média, células) | — | 4,9 (exigido: 16) |
+| Maior cadeia de montanhas (média) | — | 21,3 |
+| Entropia de módulos (bits) | 2,445 | 2,609 |
+| Hamming médio entre pares | 0,772 | 0,798 |
+| Jensen–Shannon médio (padrões 2×2) | 0,251 | 0,254 |
+| Geração do mapa entregue (média; mínimo) | 1 | 116 492; 267 |
+
+**Leitura:**
+- Nem 9 milhões de mapas do WFC puro produziram um factível: filtrar não basta.
+- O G2 escolhe mapas "menos ruins": com **lagos grandes** (rio encostado em lago não tem ponta solta) e cadeias de montanha grandes, mas o rio continua curto (4,9 células para 16 exigidas). Figura: `figuras/g1_vs_g2_32.png` (G1 à esquerda, dois mapas G2 à direita).
+- Comparação preliminar, não é resultado do G3: com o mesmo orçamento de 300 mil gerações, o GA de uma população chegou a 0 (mapa factível) em 3 de 5 seeds no piloto 8 (`docs/fase-2-avaliacao/PILOTOS.md`, com teto na normalização e seeds de piloto).
+
+### G2 64×64
+
+Aguardando o orçamento do 64×64 (Orçamento em duas etapas, D-037), que será decidido depois de um piloto do FI-2Pop na Fase 5.
+
+Comando: `dotnet run --project src/Wfc.Experiments -c Release -- run configs/fase-3/g2-32.json`

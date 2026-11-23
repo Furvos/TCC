@@ -15,7 +15,7 @@
 | 0 — Especificação | `fase-0-especificacao/` | concluída (22/11) | Grupos, tileset, spawn/objetivo, restrições, qualidade e tamanhos definidos antes de qualquer código. |
 | 1 — Núcleo WFC | `fase-1-wfc/` | concluída (22/11) | WFC novo: ~1 ms por mapa 32×32 (o antigo levava 2,8 s), determinístico entre Linux e Windows. |
 | 2 — Avaliação | `fase-2-avaliacao/` | concluída (23/11) | O "juiz" dos mapas; o WFC puro gera 0% de factíveis, e os pilotos do GA revelaram atalhos que levaram a regras melhores. |
-| 3 — Baselines G1 e G2 | `fase-3-baselines/` | em andamento | Calibração congelada, G1 oficial (30 seeds × 2 tamanhos); G2 aguardando o orçamento. |
+| 3 — Baselines G1 e G2 | `fase-3-baselines/` | aguardando portão | Calibração congelada; G1 oficial; G2 32×32: 0 factíveis em 9 milhões de mapas. G2 64×64 depois da Fase 5. |
 | 4 — Base evolutiva | — | não iniciada | |
 | 5 — FI-2Pop-WFC (G3) | — | não iniciada | |
 | 6 — Experimentos e estatística | — | não iniciada | |
