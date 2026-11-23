@@ -59,8 +59,9 @@
 | 5 | Implementação do FI-2Pop (`Fi2PopWfc`) + 6 testes; G3 no runner com dinâmica populacional | feito | |
 | 5 | Piloto do FI-2Pop no 64×64 (`docs/fase-5-fi2pop/PILOTO_64.md`): nenhum factível em 300 mil; uma seed a 0,017 | feito | |
 | 5 | Orçamento do 64×64 (D-041): 300 mil | aprovado | |
-| 5 | G3 32×32 nas 10 seeds de sanidade + gráficos de dinâmica | em andamento | |
-| 5 | Configs e script da Fase 6 (rodar no Windows) | em andamento | |
+| 5 | G3 32×32 nas 10 seeds de sanidade + gráficos de dinâmica (`docs/fase-5-fi2pop/RESULTADOS.md`) | feito | |
+| 5 | Variante: mutação menor na população factível | em teste | |
+| 5 | Configs e script da Fase 6 (`configs/fase-6/`, `scripts/run_fase6.ps1`) | feito | |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |

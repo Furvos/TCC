@@ -17,6 +17,11 @@ namespace Wfc.Evolution
         /// 0 = sem desempate (fitness = −soma das violações normalizadas).
         /// </summary>
         public double InfeasibleQualityTieBreak { get; set; }
+
+        /// <summary>
+        /// Probabilidade de mutação por gene na população factível (variante em teste). Null = a mesma do GA (p_mut).
+        /// </summary>
+        public double? FeasibleMutationProbability { get; set; }
     }
 
     /// <summary>Estatísticas de uma época (dinâmica populacional, Fase 5).</summary>
@@ -148,7 +153,8 @@ namespace Wfc.Evolution
             var toF = new List<Individual>();
             var toI = new List<Individual>();
             int fToI = 0, iToF = 0;
-            foreach (var child in Breed(Feasible, fromF))
+            double pMutF = _options.FeasibleMutationProbability ?? p.MutationProbability;
+            foreach (var child in Breed(Feasible, fromF, pMutF))
             {
                 if (child.Evaluation.Feasible) toF.Add(child);
                 else
@@ -157,7 +163,7 @@ namespace Wfc.Evolution
                     fToI++;
                 }
             }
-            foreach (var child in Breed(Infeasible, fromI))
+            foreach (var child in Breed(Infeasible, fromI, p.MutationProbability))
             {
                 if (child.Evaluation.Feasible)
                 {
@@ -175,7 +181,7 @@ namespace Wfc.Evolution
         }
 
         /// <summary>k filhos de uma população: torneio, pares sequenciais, crossover com p_cross (senão cópia), mutação.</summary>
-        private List<Individual> Breed(List<Individual> pop, int k)
+        private List<Individual> Breed(List<Individual> pop, int k, double pMut)
         {
             var children = new List<Individual>(k);
             if (k == 0 || pop.Count == 0) return children;
@@ -188,7 +194,7 @@ namespace Wfc.Evolution
                 int[] genes = _rng.NextDouble() < Parameters.CrossoverProbability && j != i
                     ? GeneticOperators.Crossover2D(parents[i].Genes, parents[j].Genes, _layout.Width, _layout.Height, ref _rng)
                     : (int[])parents[i].Genes.Clone();
-                GeneticOperators.Mutate(genes, Parameters.MutationProbability, _alphabet, _layout.FixedTiles, ref _rng);
+                GeneticOperators.Mutate(genes, pMut, _alphabet, _layout.FixedTiles, ref _rng);
                 children.Add(Express(genes));
             }
             return children;
