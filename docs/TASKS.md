@@ -66,7 +66,9 @@
 | 5 | Rodada de coerência, etapa 2 (D-045): `V_road` — G3 32×32: 0 de 10; afrouxada (D-046): 2 de 10 → rodada encerrada na etapa 1 | feito | |
 | 5 | Rodada de coerência, etapa 3: rio separando spawn e objetivo | iteração futura (D-046) | |
 | 5 | Configs e script da Fase 6 (`configs/fase-6/`, `scripts/run_fase6.ps1`) | atualizado para a v2 (etapa 1), nomes `-v2` | |
-| 6 | Experimentos (Nícolas roda `scripts/run_fase6.ps1` no Windows) e estatística | em andamento | |
+| 6 | Experimentos (Windows, 23–24/11) | feito | |
+| 6 | Estatística, gráficos e `docs/RESULTS.md` (`analysis/stats_fase6.py`) | feito | |
+| 6 | Portão da Fase 6 (revisão dos resultados) | aguardando | |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |
 

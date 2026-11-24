@@ -42,3 +42,6 @@
 | `samples/` | Mapas de exemplo no formato v1, JSON Schema e prévias PNG |
 | `analysis/` | Scripts Python (render de mapas; estatística virá na Fase 6) |
 | `results/` | Saídas das execuções (não versionadas; regenere com as configs) |
+
+- `fase-6-experimentos/` — figuras e `stats.json` da Fase 6; relatório em `RESULTS.md`.
+- `fase-5b-coerencia/` — rodada de coerência (v2, D-042 a D-046).
