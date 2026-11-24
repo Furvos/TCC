@@ -1,8 +1,8 @@
 {
-  "name": "phase6-g3-32",
+  "name": "phase6-g3-32-v2",
   "group": "G3",
-  "tileset": "configs/tileset.json",
-  "normalization": "configs/normalization.json",
+  "tileset": "configs/tileset-v2.json",
+  "normalization": "configs/fase-5b-coerencia/normalization.json",
   "sizes": [
     32
   ],
@@ -12,7 +12,8 @@
   "saveMaps": true,
   "solver": {
     "maxBacktracksPerAttempt": 1000,
-    "maxRestarts": 4
+    "maxRestarts": 4,
+    "neighborAffinity": 1
   },
   "anchors": {
     "oppositeHalves": true,

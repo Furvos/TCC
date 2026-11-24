@@ -7,8 +7,8 @@ A versão anterior está na tag git `v1-sem-coerencia` (D-044). As pastas das Fa
 | Etapa | Conteúdo | Status |
 |---|---|---|
 | 1 | Tileset `hybrid-10-v2`, afinidade de vizinhança k = 1 no WFC, custo de terreno no A\* (D-043) | **feita: 10 de 10 factíveis** |
-| 2 | `V_road`: estrada ligando spawn e objetivo (D-045) | **0 de 10 factíveis — critério de parada acionado** |
-| 3 | Violação graduada de rio separando spawn e objetivo | depois da 2 |
+| 2 | `V_road`: estrada ligando spawn e objetivo (D-045) | 0 de 10; afrouxada (D-046): 2 de 10 — **rodada encerrada na etapa 1** |
+| 3 | Violação graduada de rio separando spawn e objetivo | **não feita: iteração futura** |
 
 Configs: `configs/fase-5b-coerencia/`. Tileset: `configs/tileset-v2.json`. Normalização da v2: `configs/fase-5b-coerencia/normalization.json`.
 
@@ -77,3 +77,33 @@ Figuras: `figuras/g3_32_etapa1_mapas.png` (seeds 005 e 001 da v2; à direita, o 
 | 010 | 0,434 | 5 | 6 | 4 (3 + 1) |
 
 `V_conn` e `V_mountain` zeraram em todas. Mediana da melhor soma por geração: 0,82 (50 mil) → 0,62 (100 mil) → 0,49 (200 mil) → 0,37 (300 mil), ainda descendo; na etapa 1 a mediana chegou a 0 por volta de 150 mil. Com a estrada, o rio e a presença também deixaram de zerar: as restrições competem pelas mesmas células dentro do orçamento.
+
+## Etapa 2 afrouxada — `V_road` sem órfãs (D-046)
+
+Só a parte (a): a estrada precisa ligar spawn e objetivo; tiles de estrada soltos são tolerados (continuam medidos em `roadOrphans`). Divisor recalibrado: 32 → 40; 64 → 97.
+
+**Piloto G3 32×32** (`results/coh2b-g3-32`, 28,7 min): **2 de 10 factíveis** (seeds 008 e 009).
+
+| Seed | Factível | Soma | V_river | V_presence | V_road | Órfãs | Qualidade | Sinuosidade |
+|---|---|---|---|---|---|---|---|---|
+| 001 | não | 0,021 | 2 | 0 | 0 | 57 | — | — |
+| 002 | não | 0,299 | 1 | 5 | 1 | 46 | — | — |
+| 003 | não | 0,135 | 1 | 0 | 5 | 30 | — | — |
+| 004 | não | 0,021 | 2 | 0 | 0 | 84 | — | — |
+| 005 | não | 0,032 | 3 | 0 | 0 | 53 | — | — |
+| 006 | não | 0,076 | 7 | 0 | 0 | 89 | — | — |
+| 007 | não | 0,043 | 4 | 0 | 0 | 61 | — | — |
+| 008 | **sim** | 0 | 0 | 0 | 0 | 56 | 0,597 | 0 |
+| 009 | **sim** | 0 | 0 | 0 | 0 | 84 | 0,592 | 0 |
+| 010 | não | 0,010 | 1 | 0 | 0 | 37 | — | — |
+
+Abaixo do critério (3 de 10): pelo plano da D-046, **a rodada termina na etapa 1** e a Fase 6 roda com ela. Observações para o artigo:
+
+- A estrada ligando spawn e objetivo foi construída em 8 de 10 seeds; o que faltou foi fechar o rio ao mesmo tempo (1 a 7 células).
+- Sem cobrar as órfãs, o GA espalhou estrada pelo mapa (30 a 89 tiles soltos, contra ~21 no G1): ficar com estrada sobrando é barato.
+- Nos 2 factíveis, a qualidade voltou a ~0,59 e a sinuosidade a 0: como estrada e grama custam o mesmo no A\*, o percurso medido corta caminho pela grama em vez de seguir a estrada sinuosa. Exigir estrada, do jeito definido, piora a métrica de qualidade.
+- Figura: `figuras/g3_32_etapa2b_mapas.png` (seeds 008 e 009, factíveis; 010, a 1 célula de rio).
+
+## Conclusão da rodada
+
+A versão usada na Fase 6 é a **v2 = etapa 1** (D-043): `configs/tileset-v2.json`, `solver.neighborAffinity = 1`, custo de terreno no A\*, normalização `configs/fase-5b-coerencia/normalization.json`, sem `V_road`. As configs da Fase 6 (`configs/fase-6/`, nomes terminados em `-v2`) já apontam para ela. O código de `V_road` fica no repositório, desligado por padrão, para a iteração futura (estrada + rio separando spawn e objetivo, com ponte).

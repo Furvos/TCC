@@ -43,6 +43,11 @@ namespace Wfc.Evaluation
         /// Desligada por padrão (v1).
         /// </summary>
         public bool Road { get; set; }
+        /// <summary>
+        /// Se V_road cobra também as estradas órfãs (parte b). Padrão true (D-045); false = só a parte (a),
+        /// estrada ligando spawn e objetivo, com tiles de estrada soltos tolerados (Estrada afrouxada, D-046).
+        /// </summary>
+        public bool RoadOrphans { get; set; } = true;
 
         public static PresenceRequirement None => new PresenceRequirement { RiverMinLength = 0, MountainMinSize = 0 };
 
@@ -425,7 +430,7 @@ namespace Wfc.Evaluation
             for (int c = 0; c < _n; c++)
                 if (road[tiles[c]] && _mark[c] != stamp) { orphans++; e.RoadCells.Add(P(c)); }
             e.RoadOrphans = orphans;
-            e.VRoad = e.RoadOffRoute + orphans;
+            e.VRoad = e.RoadOffRoute + (Presence.RoadOrphans ? orphans : 0);
         }
 
         // ------------------------------------------------------------------ rios

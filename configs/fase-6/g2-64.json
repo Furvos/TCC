@@ -1,8 +1,8 @@
 {
-  "name": "phase6-g2-64",
+  "name": "phase6-g2-64-v2",
   "group": "G2",
-  "tileset": "configs/tileset.json",
-  "normalization": "configs/normalization.json",
+  "tileset": "configs/tileset-v2.json",
+  "normalization": "configs/fase-5b-coerencia/normalization.json",
   "sizes": [
     64
   ],
@@ -12,7 +12,8 @@
   "saveMaps": true,
   "solver": {
     "maxBacktracksPerAttempt": 1000,
-    "maxRestarts": 4
+    "maxRestarts": 4,
+    "neighborAffinity": 1
   },
   "anchors": {
     "oppositeHalves": true,

@@ -44,11 +44,14 @@ namespace Wfc.Experiments
         public int DynamicsEvery { get; set; } = 20;
         /// <summary>Exige estrada ligando spawn e objetivo (V_road, D-045). Padrão false (v1).</summary>
         public bool RequireRoad { get; set; }
+        /// <summary>V_road cobra estradas órfãs (D-045). false = só a ligação spawn→objetivo (D-046).</summary>
+        public bool RoadOrphans { get; set; } = true;
 
         public PresenceRequirement Presence(int size)
         {
             var p = PresenceRequirement.Default(size);
             p.Road = RequireRoad;
+            p.RoadOrphans = RoadOrphans;
             return p;
         }
 

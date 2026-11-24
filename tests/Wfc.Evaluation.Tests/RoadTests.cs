@@ -81,6 +81,22 @@ namespace Wfc.Evaluation.Tests
         }
 
         [Fact]
+        public void OrphansTolerated_WhenDisabled()
+        {
+            var p = RoadOnly;
+            p.RoadOrphans = false;
+            var e = AsciiMap.Parse(
+                "#########",
+                "#S=====G#",
+                "#.......#",
+                "#.==...=#",
+                "#########").Evaluate(presence: p);
+            Assert.Equal(3, e.RoadOrphans); // ainda medidas
+            Assert.Equal(0, e.VRoad);
+            Assert.True(e.Feasible);
+        }
+
+        [Fact]
         public void BranchConnectedToMainRoad_IsNotOrphan()
         {
             var e = AsciiMap.Parse(

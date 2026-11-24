@@ -35,6 +35,7 @@ namespace Wfc.Experiments
                 var solver = new WfcSolver(tileset, size + 2, size + 2);
                 var presence = PresenceRequirement.Default(size);
                 presence.Road = config.RequireRoad;
+                presence.RoadOrphans = config.RoadOrphans;
                 var evaluator = new MapEvaluator(roles, size + 2, size + 2) { Presence = presence };
                 for (int i = 0; i < config.WarmupCount; i++)
                 {

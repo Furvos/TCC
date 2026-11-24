@@ -60,11 +60,12 @@
 | 5 | Piloto do FI-2Pop no 64×64 (`docs/fase-5-fi2pop/PILOTO_64.md`): nenhum factível em 300 mil; uma seed a 0,017 | feito | |
 | 5 | Orçamento do 64×64 (D-041): 300 mil | aprovado | |
 | 5 | G3 32×32 nas 10 seeds de sanidade + gráficos de dinâmica (`docs/fase-5-fi2pop/RESULTADOS.md`) | feito | |
+| 5 | Portão da Fase 5 (inclui a rodada de coerência) | aguardando | |
 | 5 | Variante: mutação 0,01 na população factível — dobra a população factível, qualidade igual (exploratória) | feito | |
 | 5 | Rodada de coerência (D-042), etapa 1 (D-043): tileset-v2, afinidade k = 1, custo de terreno — G3 32×32: 10 de 10 factíveis, qualidade 0,62–0,77 (`docs/fase-5b-coerencia/`) | feito | |
-| 5 | Rodada de coerência, etapa 2 (D-045): `V_road` — G3 32×32: 0 de 10 factíveis, critério de parada acionado | decisão pendente | |
-| 5 | Rodada de coerência, etapa 3: violação de rio separando spawn e objetivo | não iniciada | etapa 2 |
-| 5 | Configs e script da Fase 6 (`configs/fase-6/`, `scripts/run_fase6.ps1`) | refazer após D-042 | rodada de coerência |
+| 5 | Rodada de coerência, etapa 2 (D-045): `V_road` — G3 32×32: 0 de 10; afrouxada (D-046): 2 de 10 → rodada encerrada na etapa 1 | feito | |
+| 5 | Rodada de coerência, etapa 3: rio separando spawn e objetivo | iteração futura (D-046) | |
+| 5 | Configs e script da Fase 6 (`configs/fase-6/`, `scripts/run_fase6.ps1`) | atualizado para a v2 (etapa 1), nomes `-v2` | |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |
 | 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |

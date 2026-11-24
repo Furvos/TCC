@@ -64,6 +64,8 @@ namespace Wfc.Experiments
         public AnchorConfig Anchors { get; set; } = new AnchorConfig();
         /// <summary>Exige estrada ligando spawn e objetivo (V_road, D-045).</summary>
         public bool RequireRoad { get; set; }
+        /// <summary>V_road cobra estradas órfãs (D-045). false = só a ligação spawn→objetivo (D-046).</summary>
+        public bool RoadOrphans { get; set; } = true;
 
         public static Phase1Config Load(string path)
         {

@@ -3,6 +3,11 @@
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
 
+## 2026-11-23 — Estrada afrouxada (D-046) e configs da Fase 6 na v2
+
+- `PresenceRequirement.RoadOrphans` / `roadOrphans` nas configs (padrão true): false = V_road só com a ligação spawn→objetivo. +1 teste (91).
+- Piloto afrouxado: 2 de 10 factíveis → rodada encerrada na etapa 1. `configs/fase-6/*.json` passam a usar tileset-v2, afinidade 1 e a normalização da v2 (nomes com sufixo `-v2`).
+
 ## 2026-11-23 — Rodada de coerência, etapa 2 (D-045)
 
 - `V_road` em `MapEvaluator` (estrada ligando spawn e objetivo), ligada por `PresenceRequirement.Road` / `requireRoad` nas configs; desligada por padrão (v1 inalterada). Entra na soma normalizada (`Normalization.Road`, chave `road` no JSON, padrão 1) e na factibilidade.

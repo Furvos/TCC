@@ -7,6 +7,8 @@ Nenhuma fase de código começa antes de esta SPEC estar aprovada por inteiro (p
 
 ## 1. Tileset — aprovado
 
+> **v2 — rodada de coerência (D-042 a D-046).** Os experimentos da Fase 6 usam `configs/tileset-v2.json` (`hybrid-10-v2`): ponte só entre rio e caminho; floresta não encosta em rio nem em colina; areia pode encostar em rio; peso do caminho 3; custo de travessia no A\* (floresta 2, colina 3, demais navegáveis 1). O WFC usa afinidade de vizinhança k = 1 (peso do sorteio × (1 + k · vizinhas colapsadas com o mesmo módulo)). Normalização da v2: `configs/fase-5b-coerencia/normalization.json`. A descrição abaixo é a da v1 (tag `v1-sem-coerencia`). Detalhes: `docs/fase-5b-coerencia/README.md`.
+
 Tileset "híbrido": 10 módulos, sem rotações, vizinhança de 4.
 
 | ID | Nome | Categoria | Navegável | Altura base sugerida |
