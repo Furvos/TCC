@@ -62,6 +62,8 @@ namespace Wfc.Experiments
         public string OutDir { get; set; } = "";
         public SolverConfig Solver { get; set; } = new SolverConfig();
         public AnchorConfig Anchors { get; set; } = new AnchorConfig();
+        /// <summary>Exige estrada ligando spawn e objetivo (V_road, D-045).</summary>
+        public bool RequireRoad { get; set; }
 
         public static Phase1Config Load(string path)
         {

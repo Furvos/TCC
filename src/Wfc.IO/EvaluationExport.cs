@@ -14,6 +14,7 @@ namespace Wfc.IO
             if (e.ConnCells.Count > 0) doc.ViolationCells["conn"] = new List<GridPoint>(e.ConnCells);
             if (e.RiverCells.Count > 0) doc.ViolationCells["river"] = new List<GridPoint>(e.RiverCells);
             if (e.MountainCells.Count > 0) doc.ViolationCells["mountain"] = new List<GridPoint>(e.MountainCells);
+            if (e.RoadCells.Count > 0) doc.ViolationCells["road"] = new List<GridPoint>(e.RoadCells);
 
             var v = doc.Metadata.Violations;
             v.Clear();
@@ -24,11 +25,15 @@ namespace Wfc.IO
             v["riverEndpointGap"] = e.RiverEndpointGap;
             v["V_mountain"] = e.VMountain;
             v["V_presence"] = e.VPresence;
+            v["V_road"] = e.VRoad;
+            v["roadOffRoute"] = e.RoadOffRoute;
+            v["roadOrphans"] = e.RoadOrphans;
             if (e.WfcFailed) return; // sem valores normalizados nem métricas: soma infinita (D-036)
             v["N_conn"] = e.NConn;
             v["N_river"] = e.NRiver;
             v["N_mountain"] = e.NMountain;
             v["N_presence"] = e.NPresence;
+            v["N_road"] = e.NRoad;
             v["sum"] = e.ViolationSum;
 
             var m = doc.Metadata.Metrics;

@@ -22,11 +22,13 @@ namespace Wfc.Evaluation
             IsBorder = new bool[n];
             Category = new int[n];
             MoveCost = new int[n];
+            IsRoad = new bool[n];
             for (int t = 0; t < n; t++)
             {
                 var info = tileset[t];
                 Navigable[t] = info.Navigable;
                 MoveCost[t] = info.MoveCost;
+                IsRoad[t] = info.Category == "road";
                 IsRiver[t] = info.Name == river;
                 IsLake[t] = info.Name == lake;
                 IsMountain[t] = info.Name == mountain;
@@ -42,6 +44,8 @@ namespace Wfc.Evaluation
         public bool[] Navigable { get; }
         /// <summary>Custo de atravessar cada módulo no A* (1 = uniforme).</summary>
         public int[] MoveCost { get; }
+        /// <summary>Módulos de estrada (categoria road: path e bridge) (D-045).</summary>
+        public bool[] IsRoad { get; }
         public bool[] IsRiver { get; }
         public bool[] IsLake { get; }
         public bool[] IsMountain { get; }

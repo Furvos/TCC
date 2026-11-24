@@ -15,6 +15,8 @@ namespace Wfc.Evaluation
         public double River { get; set; } = 1;
         public double Mountain { get; set; } = 1;
         public double Presence { get; set; } = 1;
+        /// <summary>Divisor de V_road (D-045). Só usado quando a estrada é exigida.</summary>
+        public double Road { get; set; } = 1;
 
         /// <summary>
         /// Limitar cada violação normalizada a 1, como na versão original da SPEC 3.1 (D-012). Desligado desde a
@@ -36,6 +38,11 @@ namespace Wfc.Evaluation
         public int RiverMinLength { get; set; }
         /// <summary>Tamanho mínimo (células) da maior cadeia de montanhas. Padrão: 8.</summary>
         public int MountainMinSize { get; set; } = 8;
+        /// <summary>
+        /// Exige estrada ligando spawn e objetivo (Estrada ligando spawn e objetivo, D-045): liga a violação V_road.
+        /// Desligada por padrão (v1).
+        /// </summary>
+        public bool Road { get; set; }
 
         public static PresenceRequirement None => new PresenceRequirement { RiverMinLength = 0, MountainMinSize = 0 };
 
@@ -57,6 +64,18 @@ namespace Wfc.Evaluation
         /// à maior cadeia de montanhas.
         /// </summary>
         public int VPresence { get; internal set; }
+        /// <summary>
+        /// V_road (D-045) = RoadOffRoute + RoadOrphans; 0 quando a estrada não é exigida.
+        /// </summary>
+        public int VRoad { get; internal set; }
+        /// <summary>
+        /// Menor número de células fora da estrada num percurso spawn→objetivo (BFS 0-1: entrar em estrada custa 0,
+        /// em outra célula custa 1; as âncoras não contam). Com caminho navegável, só por células navegáveis;
+        /// sem caminho, atravessar obstáculos também é permitido (como em V_conn), para manter a gradação.
+        /// </summary>
+        public int RoadOffRoute { get; internal set; }
+        /// <summary>Células de estrada fora da estrada principal (componentes de estrada que não tocam esse percurso).</summary>
+        public int RoadOrphans { get; internal set; }
 
         /// <summary>
         /// Comprimento do maior rio válido: linha de foz a foz (as duas pontas em lago ou borda), contando só as
@@ -87,15 +106,16 @@ namespace Wfc.Evaluation
         public double NRiver { get; internal set; }
         public double NMountain { get; internal set; }
         public double NPresence { get; internal set; }
+        public double NRoad { get; internal set; }
 
         /// <summary>
         /// Σ violações normalizadas (pesos iguais), ≥ 0 e sem teto (D-036). Fitness da população infactível = −ViolationSum.
         /// Se o WFC falhou, +∞: o mapa fica atrás de qualquer outro (D-014, ajustada pela D-036).
         /// </summary>
-        public double ViolationSum => WfcFailed ? double.PositiveInfinity : NConn + NRiver + NMountain + NPresence;
+        public double ViolationSum => WfcFailed ? double.PositiveInfinity : NConn + NRiver + NMountain + NPresence + NRoad;
 
         /// <summary>Factível ⇔ todas as violações brutas são zero.</summary>
-        public bool Feasible => !WfcFailed && VConn == 0 && VRiver == 0 && VMountain == 0 && VPresence == 0;
+        public bool Feasible => !WfcFailed && VConn == 0 && VRiver == 0 && VMountain == 0 && VPresence == 0 && VRoad == 0;
 
         // ---- Conectividade ----
         public bool HasPath { get; internal set; }
@@ -118,6 +138,8 @@ namespace Wfc.Evaluation
         public List<GridPoint> ConnCells { get; } = new List<GridPoint>();
         public List<GridPoint> RiverCells { get; } = new List<GridPoint>();
         public List<GridPoint> MountainCells { get; } = new List<GridPoint>();
+        /// <summary>Células do percurso fora da estrada e estradas órfãs (D-045).</summary>
+        public List<GridPoint> RoadCells { get; } = new List<GridPoint>();
     }
 
     /// <summary>
@@ -190,6 +212,7 @@ namespace Wfc.Evaluation
                 e.WfcFailed = true;
                 e.VConn = e.VRiver = e.VMountain = e.VPresence = -1;
                 e.NConn = e.NRiver = e.NMountain = e.NPresence = 1;
+                if (Presence.Road) { e.VRoad = -1; e.NRoad = 1; }
                 return e;
             }
             if (tiles.Length != _n) throw new ArgumentException("Grade com tamanho diferente do avaliador.", nameof(tiles));
@@ -208,6 +231,11 @@ namespace Wfc.Evaluation
             e.NPresence = Normalize(e.VPresence, Normalization.Presence, Normalization.Cap);
             e.NRiver = Normalize(e.VRiver, Normalization.River, Normalization.Cap);
             e.NMountain = Normalize(e.VMountain, Normalization.Mountain, Normalization.Cap);
+            if (Presence.Road)
+            {
+                Roads(tiles, s, g, e);
+                e.NRoad = Normalize(e.VRoad, Normalization.Road, Normalization.Cap);
+            }
 
             if (e.HasPath) QualityScores(tiles, e);
             return e;
@@ -318,6 +346,86 @@ namespace Wfc.Evaluation
             for (int c = g; c >= 0; c = _parent[c])
                 if (!nav[tiles[c]]) e.ConnCells.Add(P(c));
             e.ConnCells.Reverse();
+        }
+
+        // ------------------------------------------------------------------ estrada (D-045)
+
+        /// <summary>
+        /// V_road = (a) menor número de células fora da estrada num percurso spawn→objetivo + (b) células de estrada
+        /// em componentes (vizinhança de 4) que não tocam esse percurso. Ver MapEvaluation.RoadOffRoute.
+        /// Usa _dist/_parent/_deque (já livres depois de V_conn).
+        /// </summary>
+        private void Roads(int[] tiles, int s, int g, MapEvaluation e)
+        {
+            bool[] nav = _roles.Navigable, border = _roles.IsBorder, road = _roles.IsRoad;
+            bool onlyNavigable = e.HasPath;
+            for (int c = 0; c < _n; c++)
+            {
+                _dist[c] = int.MaxValue;
+                _parent[c] = -1;
+            }
+            int cap = _deque.Length, head = _n, tail = _n;
+            _dist[s] = 0;
+            _deque[tail++] = s;
+            while (head != tail)
+            {
+                int c = _deque[head];
+                head = head + 1 == cap ? 0 : head + 1;
+                if (c == g) break;
+                int dc = _dist[c];
+                for (int d = 0; d < 4; d++)
+                {
+                    int nb = _nb[c * 4 + d];
+                    if (nb < 0) continue;
+                    int t = tiles[nb];
+                    if (border[t] || (onlyNavigable && !nav[t])) continue;
+                    int w = nb == g || road[t] ? 0 : 1;
+                    if (dc + w >= _dist[nb]) continue;
+                    _dist[nb] = dc + w;
+                    _parent[nb] = c;
+                    if (w == 0)
+                    {
+                        head = head == 0 ? cap - 1 : head - 1;
+                        _deque[head] = nb;
+                    }
+                    else
+                    {
+                        _deque[tail] = nb;
+                        tail = tail + 1 == cap ? 0 : tail + 1;
+                    }
+                }
+            }
+            if (_dist[g] == int.MaxValue)
+                throw new InvalidOperationException("Objetivo inalcançável no cálculo de V_road.");
+            e.RoadOffRoute = _dist[g];
+
+            // Componentes de estrada que tocam o percurso: marcados por BFS a partir das células de estrada dele.
+            int stamp = NextStamp();
+            int qh = 0, qt = 0;
+            for (int c = g; c >= 0; c = _parent[c])
+            {
+                if (road[tiles[c]])
+                {
+                    if (_mark[c] != stamp) { _mark[c] = stamp; _queue[qt++] = c; }
+                }
+                else if (c != s && c != g) e.RoadCells.Add(P(c));
+            }
+            while (qh < qt)
+            {
+                int c = _queue[qh++];
+                for (int d = 0; d < 4; d++)
+                {
+                    int nb = _nb[c * 4 + d];
+                    if (nb < 0 || _mark[nb] == stamp || !road[tiles[nb]]) continue;
+                    _mark[nb] = stamp;
+                    _queue[qt++] = nb;
+                }
+            }
+            int orphans = 0;
+            for (int c = 0; c < _n; c++)
+                if (road[tiles[c]] && _mark[c] != stamp) { orphans++; e.RoadCells.Add(P(c)); }
+            e.RoadOrphans = orphans;
+            e.VRoad = e.RoadOffRoute + orphans;
         }
 
         // ------------------------------------------------------------------ rios

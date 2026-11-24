@@ -1,0 +1,21 @@
+{
+  "name": "coh2-calibration",
+  "tileset": "configs/tileset-v2.json",
+  "sizes": [
+    32,
+    64
+  ],
+  "seedStart": 5000000,
+  "seedCount": 200,
+  "warmupCount": 10,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4,
+    "neighborAffinity": 1
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "requireRoad": true
+}

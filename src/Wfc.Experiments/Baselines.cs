@@ -42,6 +42,15 @@ namespace Wfc.Experiments
         public Wfc.Evolution.Fi2PopOptions Fi2Pop { get; set; } = new Wfc.Evolution.Fi2PopOptions();
         /// <summary>G3: grava a dinâmica populacional a cada este número de épocas.</summary>
         public int DynamicsEvery { get; set; } = 20;
+        /// <summary>Exige estrada ligando spawn e objetivo (V_road, D-045). Padrão false (v1).</summary>
+        public bool RequireRoad { get; set; }
+
+        public PresenceRequirement Presence(int size)
+        {
+            var p = PresenceRequirement.Default(size);
+            p.Road = RequireRoad;
+            return p;
+        }
 
         public static ExperimentConfig Load(string path) =>
             JsonSerializer.Deserialize<ExperimentConfig>(File.ReadAllText(path),
@@ -65,6 +74,7 @@ namespace Wfc.Experiments
                 River = d.GetProperty("river").GetDouble(),
                 Mountain = d.GetProperty("mountain").GetDouble(),
                 Presence = d.GetProperty("presence").GetDouble(),
+                Road = d.TryGetProperty("road", out var r) ? r.GetDouble() : 1,
             };
         }
     }
@@ -116,7 +126,7 @@ namespace Wfc.Experiments
                 new AnchorOptions { OppositeHalves = config.Anchors.OppositeHalves, MinDistance = config.Anchors.MinDistance });
             var layout = MapLayout.Create(size, size, anchors, tileset.IndexOf("border"), tileset.IndexOf("grass"));
             var solver = new WfcSolver(tileset, layout.Width, layout.Height);
-            var evaluator = new MapEvaluator(roles, layout.Width, layout.Height) { Normalization = norm };
+            var evaluator = new MapEvaluator(roles, layout.Width, layout.Height) { Normalization = norm, Presence = config.Presence(size) };
             var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
 
             if (group == "G3") return RunFi2Pop(tileset, roles, layout, size, seedBase, budget, norm, config);
@@ -168,7 +178,7 @@ namespace Wfc.Experiments
         {
             var p = config.Ga;
             p.Wfc = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
-            var fi = new Wfc.Evolution.Fi2PopWfc(tileset, roles, layout, seedBase, seedBase, p, norm, PresenceRequirement.Default(size), config.Fi2Pop);
+            var fi = new Wfc.Evolution.Fi2PopWfc(tileset, roles, layout, seedBase, seedBase, p, norm, config.Presence(size), config.Fi2Pop);
             var run = new RunResult { Group = "G3", Size = size, SeedBase = seedBase, Layout = layout };
             var wall = Stopwatch.StartNew();
             fi.Initialize();
@@ -361,7 +371,7 @@ namespace Wfc.Experiments
             var sb = new StringBuilder("group,size,seedBase,generations,wallSeconds,meanWfcMs,meanEvalMs,feasibleCount,firstFeasibleAt," +
                                        "resultIndex,resultWfcSeed,feasible,connected,V_conn,V_river,V_mountain,V_presence,N_conn,N_river,N_mountain,N_presence," +
                                        "violationSum,longestRiverLine,largestMountain,pathLength,Q_sinuosity,Q_reach,Q_variety,quality,tileEntropyBits," +
-                                       "contradictions,backtracks,restarts\n");
+                                       "contradictions,backtracks,restarts,V_road,roadOffRoute,roadOrphans,N_road\n");
             foreach (var r in runs)
             {
                 var e = r.Eval;
@@ -374,7 +384,8 @@ namespace Wfc.Experiments
                   .Append(F(e.ViolationSum)).Append(',').Append(e.LongestRiverLine).Append(',').Append(e.LargestMountain).Append(',')
                   .Append(e.PathLength).Append(',').Append(F(e.QSinuosity)).Append(',').Append(F(e.QReach)).Append(',').Append(F(e.QVariety)).Append(',')
                   .Append(F(e.Quality)).Append(',').Append(F(r.TileEntropy)).Append(',')
-                  .Append(r.Contradictions).Append(',').Append(r.Backtracks).Append(',').Append(r.Restarts).AppendLine();
+                  .Append(r.Contradictions).Append(',').Append(r.Backtracks).Append(',').Append(r.Restarts).Append(',')
+                  .Append(e.VRoad).Append(',').Append(e.RoadOffRoute).Append(',').Append(e.RoadOrphans).Append(',').Append(F(e.NRoad)).AppendLine();
             }
             File.WriteAllText(path, sb.ToString());
         }

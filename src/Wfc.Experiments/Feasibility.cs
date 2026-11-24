@@ -27,13 +27,15 @@ namespace Wfc.Experiments
 
             var csv = new StringBuilder();
             csv.AppendLine("size,seedBase,wfcMs,evalMs,feasible,connected,V_conn,V_river,riverBadEndpoints,riverEndpointGap,riverNotLine,riverBlocks2x2,V_mountain,V_presence,longestValidRiver,largestMountain," +
-                           "pathLength,anchorDistance,Q_sinuosity,Q_reach,Q_variety,quality,tileEntropyBits,riverCells,mountainCells");
+                           "pathLength,anchorDistance,Q_sinuosity,Q_reach,Q_variety,quality,tileEntropyBits,riverCells,mountainCells,V_road,roadOffRoute,roadOrphans");
             var summaries = new List<object>();
 
             foreach (int size in config.Sizes)
             {
                 var solver = new WfcSolver(tileset, size + 2, size + 2);
-                var evaluator = new MapEvaluator(roles, size + 2, size + 2);
+                var presence = PresenceRequirement.Default(size);
+                presence.Road = config.RequireRoad;
+                var evaluator = new MapEvaluator(roles, size + 2, size + 2) { Presence = presence };
                 for (int i = 0; i < config.WarmupCount; i++)
                 {
                     var (wl, wr) = G1.Generate(tileset, solver, size, config.SeedStart - 1 - (ulong)i, config);
@@ -91,6 +93,7 @@ namespace Wfc.Experiments
                         river = rows.Count(x => x.E.VRiver > 0) / (double)n,
                         mountain = rows.Count(x => x.E.VMountain > 0) / (double)n,
                         presence = rows.Count(x => x.E.VPresence > 0) / (double)n,
+                        road = rows.Count(x => x.E.VRoad > 0) / (double)n,
                         withoutPresence = rows.Count(x => !x.E.WfcFailed && x.E.VConn == 0 && x.E.VRiver == 0 && x.E.VMountain == 0) / (double)n,
                         wfc = rows.Count(x => x.E.WfcFailed) / (double)n,
                         onlyConn = rows.Count(x => x.E.VConn > 0 && x.E.VRiver == 0 && x.E.VMountain == 0) / (double)n,
@@ -108,6 +111,9 @@ namespace Wfc.Experiments
                         riverBlocks2x2 = Dist(x => x.E.RiverBlocks2x2),
                         mountain = Dist(x => x.E.VMountain),
                         presence = Dist(x => x.E.VPresence),
+                        road = Dist(x => x.E.VRoad),
+                        roadOffRoute = Dist(x => x.E.RoadOffRoute),
+                        roadOrphans = Dist(x => x.E.RoadOrphans),
                         longestValidRiver = Dist(x => x.E.LongestValidRiver),
                         largestMountain = Dist(x => x.E.LargestMountain),
                     },
@@ -133,7 +139,7 @@ namespace Wfc.Experiments
                 Console.WriteLine($"{size}x{size}: n={n} factíveis={100.0 * feasible.Count / n:F2}% conectados={100.0 * connected.Count / n:F2}% " +
                                   $"V_conn>0={100.0 * rows.Count(x => x.E.VConn > 0) / n:F1}% V_river>0={100.0 * rows.Count(x => x.E.VRiver > 0) / n:F1}% " +
                                   $"V_mountain>0={100.0 * rows.Count(x => x.E.VMountain > 0) / n:F1}% " +
-                                  $"V_presence>0={100.0 * rows.Count(x => x.E.VPresence > 0) / n:F1}% " +
+                                  $"V_presence>0={100.0 * rows.Count(x => x.E.VPresence > 0) / n:F1}% V_road>0={100.0 * rows.Count(x => x.E.VRoad > 0) / n:F1}% " +
                                   $"avaliação média={rows.Average(x => x.EvalMs):F3} ms (WFC {rows.Average(x => x.WfcMs):F3} ms)");
             }
 
@@ -180,7 +186,8 @@ namespace Wfc.Experiments
                .Append(e.PathLength).Append(',').Append(e.AnchorDistance).Append(',')
                .Append(F(e.QSinuosity)).Append(',').Append(F(e.QReach)).Append(',').Append(F(e.QVariety)).Append(',')
                .Append(F(e.Quality)).Append(',').Append(F(x.Entropy)).Append(',')
-               .Append(x.RiverCells).Append(',').Append(x.MountainCells).AppendLine();
+               .Append(x.RiverCells).Append(',').Append(x.MountainCells).Append(',')
+               .Append(e.VRoad).Append(',').Append(e.RoadOffRoute).Append(',').Append(e.RoadOrphans).AppendLine();
         }
     }
 }

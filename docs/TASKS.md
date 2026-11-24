@@ -62,7 +62,7 @@
 | 5 | G3 32×32 nas 10 seeds de sanidade + gráficos de dinâmica (`docs/fase-5-fi2pop/RESULTADOS.md`) | feito | |
 | 5 | Variante: mutação 0,01 na população factível — dobra a população factível, qualidade igual (exploratória) | feito | |
 | 5 | Rodada de coerência (D-042), etapa 1 (D-043): tileset-v2, afinidade k = 1, custo de terreno — G3 32×32: 10 de 10 factíveis, qualidade 0,62–0,77 (`docs/fase-5b-coerencia/`) | feito | |
-| 5 | Rodada de coerência, etapa 2: violação de caminho fragmentado | próxima | |
+| 5 | Rodada de coerência, etapa 2 (D-045): `V_road` — G3 32×32: 0 de 10 factíveis, critério de parada acionado | decisão pendente | |
 | 5 | Rodada de coerência, etapa 3: violação de rio separando spawn e objetivo | não iniciada | etapa 2 |
 | 5 | Configs e script da Fase 6 (`configs/fase-6/`, `scripts/run_fase6.ps1`) | refazer após D-042 | rodada de coerência |
 | 6 | Experimentos e estatística | não iniciada | Fase 5 |

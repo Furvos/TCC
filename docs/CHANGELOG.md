@@ -3,6 +3,12 @@
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
 
+## 2026-11-23 — Rodada de coerência, etapa 2 (D-045)
+
+- `V_road` em `MapEvaluator` (estrada ligando spawn e objetivo), ligada por `PresenceRequirement.Road` / `requireRoad` nas configs; desligada por padrão (v1 inalterada). Entra na soma normalizada (`Normalization.Road`, chave `road` no JSON, padrão 1) e na factibilidade.
+- `TileRoles.IsRoad` (categoria road). Exportação: `V_road`, `roadOffRoute`, `roadOrphans`, `N_road`; colunas novas no fim de `runs.csv` e `maps.csv`.
+- +10 testes (`RoadTests`). Total 90.
+
 ## 2026-11-23 — Rodada de coerência, etapa 1 (D-042, D-043, D-044)
 
 - Tag `v1-sem-coerencia` no commit `ba5ca18`: estado das Fases 1 a 5.

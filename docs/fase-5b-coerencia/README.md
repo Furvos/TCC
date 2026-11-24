@@ -7,7 +7,7 @@ A versão anterior está na tag git `v1-sem-coerencia` (D-044). As pastas das Fa
 | Etapa | Conteúdo | Status |
 |---|---|---|
 | 1 | Tileset `hybrid-10-v2`, afinidade de vizinhança k = 1 no WFC, custo de terreno no A\* (D-043) | **feita: 10 de 10 factíveis** |
-| 2 | Violação graduada de caminho fragmentado | próxima |
+| 2 | `V_road`: estrada ligando spawn e objetivo (D-045) | **0 de 10 factíveis — critério de parada acionado** |
 | 3 | Violação graduada de rio separando spawn e objetivo | depois da 2 |
 
 Configs: `configs/fase-5b-coerencia/`. Tileset: `configs/tileset-v2.json`. Normalização da v2: `configs/fase-5b-coerencia/normalization.json`.
@@ -54,3 +54,26 @@ Critério de parada atendido com folga (10 ≥ 3): segue para a etapa 2.
 Figuras: `figuras/g3_32_etapa1_mapas.png` (seeds 005 e 001 da v2; à direita, o mapa da seed 002 da v1 para comparação) e `figuras/dinamica_g3_32_etapa1.png`.
 
 **O que ainda falta:** os tiles de caminho continuam espalhados, sem formar estrada (etapa 2); o rio pode ficar num canto sem relação com o percurso (etapa 3).
+
+## Etapa 2 — `V_road` (D-045)
+
+`V_road` = (a) células fora da estrada no melhor percurso spawn→objetivo + (b) células de estrada órfãs (componentes que não tocam esse percurso). Ligada por `requireRoad: true`.
+
+**G1** (2000 mapas): 100% dos mapas com `V_road` > 0. Calibração (P95, 200 mapas): 32 → 63; 64 → 171. Em média, no 32×32, 27 células fora da estrada e 21 órfãs; no 64×64, 59 e 68.
+
+**Piloto G3 32×32** (`results/coh2-g3-32`, 28,4 min): **0 de 10 factíveis.**
+
+| Seed | Soma | V_river | V_presence | V_road (fora + órfãs) |
+|---|---|---|---|---|
+| 001 | 0,326 | 8 | 0 | 15 (4 + 11) |
+| 002 | 0,288 | 6 | 0 | 14 (8 + 6) |
+| 003 | 0,951 | 3 | 9 | 28 (18 + 10) |
+| 004 | 0,188 | 7 | 0 | 7 (2 + 5) |
+| 005 | 0,217 | 2 | 1 | 9 (4 + 5) |
+| 006 | 0,418 | 3 | 4 | 11 (8 + 3) |
+| 007 | 0,442 | 1 | 7 | 4 (2 + 2) |
+| 008 | 0,448 | 2 | 6 | 7 (5 + 2) |
+| 009 | 0,184 | 11 | 0 | 4 (2 + 2) |
+| 010 | 0,434 | 5 | 6 | 4 (3 + 1) |
+
+`V_conn` e `V_mountain` zeraram em todas. Mediana da melhor soma por geração: 0,82 (50 mil) → 0,62 (100 mil) → 0,49 (200 mil) → 0,37 (300 mil), ainda descendo; na etapa 1 a mediana chegou a 0 por volta de 150 mil. Com a estrada, o rio e a presença também deixaram de zerar: as restrições competem pelas mesmas células dentro do orçamento.
