@@ -2,6 +2,15 @@
 
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
+
+## 2026-11-23 — Rodada de coerência, etapa 1 (D-042, D-043, D-044)
+
+- Tag `v1-sem-coerencia` no commit `ba5ca18`: estado das Fases 1 a 5.
+- `WfcOptions.NeighborAffinity` (padrão 0): peso do sorteio × (1 + k · vizinhas colapsadas com o mesmo módulo). Com 0, os mapas são idênticos aos da v1 (hashes de regressão inalterados).
+- `TileInfo.MoveCost` (padrão 1), lido de `moveCost` no JSON; o A\* do avaliador usa o custo (heurística Manhattan continua admissível). `V_conn` não muda.
+- `configs/tileset-v2.json` (`hybrid-10-v2`), configs e normalização da v2 em `configs/fase-5b-coerencia/`.
+- Testes: +6 no Core (afinidade, tileset-v2), +3 na Avaliação (custo de terreno). Total 80.
+
 ## 2026-11-23 — Fase 5: FI-2Pop
 
 - `src/Wfc.Evolution/Fi2PopWfc.cs`: FI-2Pop-WFC (D-039), com log de dinâmica populacional por época. Opção `Fi2PopOptions.InfeasibleQualityTieBreak` (padrão 0) aguardando decisão.

@@ -117,7 +117,7 @@ namespace Wfc.Experiments
             var layout = MapLayout.Create(size, size, anchors, tileset.IndexOf("border"), tileset.IndexOf("grass"));
             var solver = new WfcSolver(tileset, layout.Width, layout.Height);
             var evaluator = new MapEvaluator(roles, layout.Width, layout.Height) { Normalization = norm };
-            var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts };
+            var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
 
             if (group == "G3") return RunFi2Pop(tileset, roles, layout, size, seedBase, budget, norm, config);
             long n = group == "G1" ? 1 : budget;
@@ -167,7 +167,7 @@ namespace Wfc.Experiments
                                            ViolationNormalization norm, ExperimentConfig config)
         {
             var p = config.Ga;
-            p.Wfc = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts };
+            p.Wfc = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
             var fi = new Wfc.Evolution.Fi2PopWfc(tileset, roles, layout, seedBase, seedBase, p, norm, PresenceRequirement.Default(size), config.Fi2Pop);
             var run = new RunResult { Group = "G3", Size = size, SeedBase = seedBase, Layout = layout };
             var wall = Stopwatch.StartNew();

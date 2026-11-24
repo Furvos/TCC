@@ -1,0 +1,20 @@
+{
+  "name": "coh1-benchmark",
+  "tileset": "configs/tileset-v2.json",
+  "sizes": [
+    32,
+    64
+  ],
+  "seedStart": 1000000,
+  "seedCount": 500,
+  "warmupCount": 30,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4,
+    "neighborAffinity": 1
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  }
+}

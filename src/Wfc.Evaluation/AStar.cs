@@ -34,8 +34,12 @@ namespace Wfc.Evaluation
             _heapCell = new int[n * 4 + 4];
         }
 
-        /// <summary>Lista de células do início ao fim (inclusive), ou null se não há caminho.</summary>
-        public List<int>? FindPath(int[] tiles, bool[] navigable, int start, int goal)
+        /// <summary>
+        /// Caminho de menor custo, do início ao fim (inclusive), ou null se não há caminho.
+        /// moveCost[módulo] = custo de entrar numa célula com esse módulo (≥ 1); null = custo 1 em tudo.
+        /// A heurística Manhattan continua admissível porque todo custo é ≥ 1.
+        /// </summary>
+        public List<int>? FindPath(int[] tiles, bool[] navigable, int start, int goal, int[]? moveCost = null)
         {
             if (++_stamp == int.MaxValue)
             {
@@ -60,11 +64,11 @@ namespace Wfc.Evaluation
                 _closedStamp[c] = stamp;
                 if (c == goal) return Build(goal);
 
-                int gc = _g[c] + 1;
                 for (int d = 0; d < 4; d++)
                 {
                     int nb = _nb[c * 4 + d];
                     if (nb < 0 || !navigable[tiles[nb]] || _closedStamp[nb] == stamp) continue;
+                    int gc = _g[c] + (moveCost == null ? 1 : moveCost[tiles[nb]]);
                     if (_openStamp[nb] == stamp && _g[nb] <= gc) continue;
                     _openStamp[nb] = stamp;
                     _g[nb] = gc;

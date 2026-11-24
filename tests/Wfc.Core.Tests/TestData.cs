@@ -15,6 +15,12 @@ namespace Wfc.Core.Tests
         public static Tileset Tileset => _tileset ??= TilesetLoader.LoadFile(
             Path.Combine(AppContext.BaseDirectory, "TestData", "tileset.json"));
 
+        private static Tileset? _tilesetV2;
+
+        /// <summary>Tileset da rodada de coerência (configs/tileset-v2.json, D-043).</summary>
+        public static Tileset TilesetV2 => _tilesetV2 ??= TilesetLoader.LoadFile(
+            Path.Combine(AppContext.BaseDirectory, "TestData", "tileset-v2.json"));
+
         /// <summary>Layout G1 (borda + âncoras da seed-base).</summary>
         public static MapLayout Layout(int size, ulong seedBase)
         {

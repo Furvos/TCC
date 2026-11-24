@@ -74,6 +74,7 @@ namespace Wfc.Experiments
         {
             MaxBacktracksPerAttempt = Solver.MaxBacktracksPerAttempt,
             MaxRestarts = Solver.MaxRestarts,
+            NeighborAffinity = Solver.NeighborAffinity,
         };
 
         public AnchorOptions ToAnchorOptions() => new AnchorOptions
@@ -87,6 +88,8 @@ namespace Wfc.Experiments
     {
         public int MaxBacktracksPerAttempt { get; set; } = 1000;
         public int MaxRestarts { get; set; } = 4;
+        /// <summary>Afinidade de vizinhança do WFC (D-043). 0 = sem afinidade.</summary>
+        public double NeighborAffinity { get; set; } = 0;
     }
 
     public sealed class AnchorConfig

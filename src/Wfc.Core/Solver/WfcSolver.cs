@@ -17,6 +17,13 @@ namespace Wfc.Core.Solver
 
         /// <summary>Amplitude do ruído de desempate somado à entropia (sorteado pelo PRNG por célula).</summary>
         public double TieBreakNoise { get; set; } = 1e-6;
+
+        /// <summary>
+        /// Afinidade de vizinhança (D-043): ao sortear o módulo de uma célula, o peso de cada módulo é
+        /// multiplicado por (1 + k · vizinhas já colapsadas com esse módulo). 0 = WFC sem afinidade (comportamento original).
+        /// Só afeta o sorteio, não a entropia usada para escolher a célula.
+        /// </summary>
+        public double NeighborAffinity { get; set; } = 0;
     }
 
     public enum WfcFailureReason
@@ -84,6 +91,7 @@ namespace Wfc.Core.Solver
         private int _queueTail;
 
         private CellWeights _weights = null!;
+        private double _affinity;
         private Pcg32 _rng;
         private int _contradictions;
 
@@ -142,6 +150,9 @@ namespace Wfc.Core.Solver
 
             var sw = Stopwatch.StartNew();
             _weights = weights ?? new BaseWeights(_tileset);
+            _affinity = options.NeighborAffinity;
+            if (_affinity < 0 || double.IsNaN(_affinity) || double.IsInfinity(_affinity))
+                throw new ArgumentOutOfRangeException(nameof(options), "NeighborAffinity precisa ser finita e ≥ 0.");
             _rng = new Pcg32(seed, SeedStreams.Wfc);
             _contradictions = 0;
             var result = new WfcResult { Width = _width, Height = _height, Seed = seed };
@@ -300,7 +311,7 @@ namespace Wfc.Core.Solver
         {
             ulong m = _domain[cell];
             double total = 0;
-            for (ulong b = m; b != 0; b &= b - 1) total += _weights.Weight(cell, Bits.TrailingZeroCount(b));
+            for (ulong b = m; b != 0; b &= b - 1) { int tb = Bits.TrailingZeroCount(b); total += _weights.Weight(cell, tb) * Affinity(cell, tb); }
             if (!(total > 0)) return -1;
 
             double r = _rng.NextDouble() * total;
@@ -308,13 +319,26 @@ namespace Wfc.Core.Solver
             for (ulong b = m; b != 0; b &= b - 1)
             {
                 int t = Bits.TrailingZeroCount(b);
-                double w = _weights.Weight(cell, t);
+                double w = _weights.Weight(cell, t) * Affinity(cell, t);
                 if (w <= 0) continue;
                 last = t;
                 if (r < w) return t;
                 r -= w;
             }
             return last; // arredondamento
+        }
+
+        private double Affinity(int cell, int tile)
+        {
+            if (_affinity == 0) return 1.0;
+            ulong single = 1UL << tile;
+            int same = 0, nbBase = cell * Direction.Count;
+            for (int d = 0; d < Direction.Count; d++)
+            {
+                int nb = _neighbors[nbBase + d];
+                if (nb >= 0 && _domain[nb] == single) same++;
+            }
+            return 1.0 + _affinity * same;
         }
 
         private bool Propagate()

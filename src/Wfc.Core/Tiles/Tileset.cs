@@ -21,8 +21,9 @@ namespace Wfc.Core.Tiles
     /// <summary>Descrição de um módulo (tile).</summary>
     public sealed class TileInfo
     {
-        public TileInfo(string name, string category, bool navigable, double baseHeight, double weight)
+        public TileInfo(string name, string category, bool navigable, double baseHeight, double weight, int moveCost = 1)
         {
+            if (moveCost < 1) throw new ArgumentOutOfRangeException(nameof(moveCost), "moveCost precisa ser ≥ 1.");
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Nome vazio.", nameof(name));
             if (weight < 0 || double.IsNaN(weight) || double.IsInfinity(weight))
                 throw new ArgumentOutOfRangeException(nameof(weight));
@@ -31,6 +32,7 @@ namespace Wfc.Core.Tiles
             Navigable = navigable;
             BaseHeight = baseHeight;
             Weight = weight;
+            MoveCost = moveCost;
         }
 
         public string Name { get; }
@@ -38,6 +40,8 @@ namespace Wfc.Core.Tiles
         public bool Navigable { get; }
         public double BaseHeight { get; }
         public double Weight { get; }
+        /// <summary>Custo de atravessar o módulo no A* (D-043). 1 = custo uniforme.</summary>
+        public int MoveCost { get; }
     }
 
     /// <summary>

@@ -21,10 +21,12 @@ namespace Wfc.Evaluation
             IsMountain = new bool[n];
             IsBorder = new bool[n];
             Category = new int[n];
+            MoveCost = new int[n];
             for (int t = 0; t < n; t++)
             {
                 var info = tileset[t];
                 Navigable[t] = info.Navigable;
+                MoveCost[t] = info.MoveCost;
                 IsRiver[t] = info.Name == river;
                 IsLake[t] = info.Name == lake;
                 IsMountain[t] = info.Name == mountain;
@@ -38,6 +40,8 @@ namespace Wfc.Evaluation
 
         public Tileset Tileset { get; }
         public bool[] Navigable { get; }
+        /// <summary>Custo de atravessar cada módulo no A* (1 = uniforme).</summary>
+        public int[] MoveCost { get; }
         public bool[] IsRiver { get; }
         public bool[] IsLake { get; }
         public bool[] IsMountain { get; }

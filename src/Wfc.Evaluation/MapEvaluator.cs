@@ -257,7 +257,7 @@ namespace Wfc.Evaluation
             bool reachable = _mark[g] == stamp;
             if (!reachable) return;
 
-            var path = _astar.FindPath(tiles, nav, s, g);
+            var path = _astar.FindPath(tiles, nav, s, g, _roles.MoveCost);
             if (path == null) throw new InvalidOperationException("BFS e A* discordam sobre a existência do caminho.");
             e.HasPath = true;
             e.PathLength = path.Count - 1;

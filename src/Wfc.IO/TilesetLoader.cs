@@ -36,7 +36,8 @@ namespace Wfc.IO
                     t.TryGetProperty("category", out var c) ? c.GetString() ?? "" : "",
                     t.GetProperty("navigable").GetBoolean(),
                     t.TryGetProperty("baseHeight", out var h) ? h.GetDouble() : 0.0,
-                    t.GetProperty("weight").GetDouble()));
+                    t.GetProperty("weight").GetDouble(),
+                    t.TryGetProperty("moveCost", out var mc) ? mc.GetInt32() : 1));
                 expectedId++;
             }
 

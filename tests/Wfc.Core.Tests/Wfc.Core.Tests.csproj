@@ -28,5 +28,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\configs\tileset.json" Link="TestData\tileset.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\configs\tileset-v2.json" Link="TestData\tileset-v2.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

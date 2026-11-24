@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "name": "hybrid-10-v2",
+  "description": "Tileset da rodada de coerência (D-042, D-043). Muda em relação ao hybrid-10: ponte só entre rio e caminho; floresta não encosta em rio nem em colina; areia pode encostar em rio; peso do caminho 12 → 3; custo de travessia no A* (moveCost): floresta 2, colina 3, demais navegáveis 1. Usar com solver.neighborAffinity = 1.",
+  "tiles": [
+    {
+      "id": 0,
+      "name": "grass",
+      "category": "plain",
+      "navigable": true,
+      "baseHeight": 0.0,
+      "weight": 30,
+      "moveCost": 1
+    },
+    {
+      "id": 1,
+      "name": "forest",
+      "category": "plain",
+      "navigable": true,
+      "baseHeight": 0.1,
+      "weight": 18,
+      "moveCost": 2
+    },
+    {
+      "id": 2,
+      "name": "hill",
+      "category": "relief",
+      "navigable": true,
+      "baseHeight": 0.5,
+      "weight": 10,
+      "moveCost": 3
+    },
+    {
+      "id": 3,
+      "name": "mountain",
+      "category": "relief",
+      "navigable": false,
+      "baseHeight": 1.5,
+      "weight": 8
+    },
+    {
+      "id": 4,
+      "name": "river",
+      "category": "water",
+      "navigable": false,
+      "baseHeight": -0.2,
+      "weight": 6
+    },
+    {
+      "id": 5,
+      "name": "lake",
+      "category": "water",
+      "navigable": false,
+      "baseHeight": -0.4,
+      "weight": 6
+    },
+    {
+      "id": 6,
+      "name": "sand",
+      "category": "shore",
+      "navigable": true,
+      "baseHeight": -0.05,
+      "weight": 6,
+      "moveCost": 1
+    },
+    {
+      "id": 7,
+      "name": "path",
+      "category": "road",
+      "navigable": true,
+      "baseHeight": 0.0,
+      "weight": 3,
+      "moveCost": 1
+    },
+    {
+      "id": 8,
+      "name": "bridge",
+      "category": "road",
+      "navigable": true,
+      "baseHeight": 0.05,
+      "weight": 1,
+      "moveCost": 1
+    },
+    {
+      "id": 9,
+      "name": "border",
+      "category": "border",
+      "navigable": false,
+      "baseHeight": 0.0,
+      "weight": 0
+    }
+  ],
+  "adjacency": {
+    "mode": "symmetric-all-directions",
+    "pairs": [
+      [
+        "grass",
+        "grass"
+      ],
+      [
+        "grass",
+        "forest"
+      ],
+      [
+        "grass",
+        "hill"
+      ],
+      [
+        "grass",
+        "river"
+      ],
+      [
+        "grass",
+        "sand"
+      ],
+      [
+        "grass",
+        "path"
+      ],
+      [
+        "grass",
+        "border"
+      ],
+      [
+        "forest",
+        "forest"
+      ],
+      [
+        "forest",
+        "path"
+      ],
+      [
+        "forest",
+        "border"
+      ],
+      [
+        "hill",
+        "hill"
+      ],
+      [
+        "hill",
+        "mountain"
+      ],
+      [
+        "hill",
+        "path"
+      ],
+      [
+        "hill",
+        "border"
+      ],
+      [
+        "mountain",
+        "mountain"
+      ],
+      [
+        "mountain",
+        "border"
+      ],
+      [
+        "river",
+        "river"
+      ],
+      [
+        "river",
+        "lake"
+      ],
+      [
+        "river",
+        "sand"
+      ],
+      [
+        "river",
+        "bridge"
+      ],
+      [
+        "river",
+        "border"
+      ],
+      [
+        "lake",
+        "lake"
+      ],
+      [
+        "lake",
+        "sand"
+      ],
+      [
+        "lake",
+        "border"
+      ],
+      [
+        "sand",
+        "sand"
+      ],
+      [
+        "sand",
+        "path"
+      ],
+      [
+        "sand",
+        "border"
+      ],
+      [
+        "path",
+        "path"
+      ],
+      [
+        "path",
+        "bridge"
+      ],
+      [
+        "path",
+        "border"
+      ],
+      [
+        "bridge",
+        "border"
+      ],
+      [
+        "border",
+        "border"
+      ]
+    ]
+  }
+}
