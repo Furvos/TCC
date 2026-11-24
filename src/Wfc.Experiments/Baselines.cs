@@ -46,6 +46,8 @@ namespace Wfc.Experiments
         public bool RequireRoad { get; set; }
         /// <summary>V_road cobra estradas órfãs (D-045). false = só a ligação spawn→objetivo (D-046).</summary>
         public bool RoadOrphans { get; set; } = true;
+        /// <summary>G3: grava o melhor indivíduo ao atingir cada uma destas gerações (figuras de evolução). Não altera a busca.</summary>
+        public long[] SnapshotsAt { get; set; } = Array.Empty<long>();
 
         public PresenceRequirement Presence(int size)
         {
@@ -105,6 +107,8 @@ namespace Wfc.Experiments
         public MapLayout Layout = null!;
         /// <summary>(gerações, melhor soma normalizada até aqui, factíveis até aqui).</summary>
         public List<(long gen, double bestSum, int feasible)> Curve = new List<(long, double, int)>();
+        /// <summary>G3: melhor indivíduo em gerações escolhidas (SnapshotsAt).</summary>
+        public List<(long Generation, int[]? Tiles, MapEvaluation Eval)> Snapshots = new List<(long, int[]?, MapEvaluation)>();
         /// <summary>G3: dinâmica populacional por época.</summary>
         public List<Wfc.Evolution.Fi2PopEpochLog> Dynamics = new List<Wfc.Evolution.Fi2PopEpochLog>();
     }
@@ -193,9 +197,22 @@ namespace Wfc.Experiments
             Point();
             run.Dynamics.Add(fi.Log[0]);
             long nextCurve = config.CurveEvery;
+            var snaps = config.SnapshotsAt.OrderBy(x => x).ToList();
+            int snapIdx = 0;
+            void Snap()
+            {
+                while (snapIdx < snaps.Count && fi.Generations >= snaps[snapIdx])
+                {
+                    var b = fi.Best;
+                    run.Snapshots.Add((fi.Generations, b.Tiles == null ? null : (int[])b.Tiles.Clone(), b.Evaluation));
+                    snapIdx++;
+                }
+            }
+            Snap();
             while (fi.Generations + p.PopMin <= budget)
             {
                 fi.Step();
+                Snap();
                 if (fi.Epoch % Math.Max(1, config.DynamicsEvery) == 0) run.Dynamics.Add(fi.Log[fi.Log.Count - 1]);
                 if (config.CurveEvery > 0 && fi.Generations >= nextCurve)
                 {
@@ -293,6 +310,14 @@ namespace Wfc.Experiments
                         new GeneratorInfo { Success = r.Tiles != null, FailureReason = r.Tiles != null ? "None" : "BacktrackLimit" });
                     EvaluationExport.Apply(doc, r.Eval);
                     MapDocumentJson.WriteFile(Path.Combine(outDir, "maps", $"{r.Group.ToLowerInvariant()}_{r.Size}x{r.Size}_seed{r.SeedBase}.json"), doc);
+                    foreach (var (gen, tiles, ev) in r.Snapshots)
+                    {
+                        var sd = MapDocumentFactory.FromTiles(tileset, r.Layout, tiles,
+                            new MapMetadata { Group = r.Group, SeedBase = r.SeedBase, WfcSeed = r.ResultWfcSeed, Config = config.Name, Tileset = tilesetName, Commit = commit },
+                            new GeneratorInfo { Success = tiles != null, FailureReason = tiles != null ? "None" : "BacktrackLimit" });
+                        EvaluationExport.Apply(sd, ev);
+                        MapDocumentJson.WriteFile(Path.Combine(outDir, "maps", "snapshots", $"{r.Group.ToLowerInvariant()}_{r.Size}x{r.Size}_seed{r.SeedBase}_gen{gen:D6}.json"), sd);
+                    }
                 }
             }
 

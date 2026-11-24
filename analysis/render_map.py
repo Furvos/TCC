@@ -81,12 +81,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("maps", nargs="+")
     ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("--titles", default=None, help="títulos dos painéis separados por | (\\n quebra linha)")
     args = ap.parse_args()
+    titles = [t.replace("\\n", "\n") for t in args.titles.split("|")] if args.titles else None
     docs = [load(p) for p in args.maps]
     fig, axes = plt.subplots(1, len(docs), figsize=(4.2 * len(docs), 5.3), squeeze=False)
     table = None
-    for ax, doc in zip(axes[0], docs):
-        table = draw(ax, doc)
+    for i, (ax, doc) in enumerate(zip(axes[0], docs)):
+        table = draw(ax, doc, titles[i] if titles else None)
     handles = [Patch(color=COLORS.get(t["name"], "#ff00ff"), label=LABELS_PT.get(t["name"], t["name"])) for t in table]
     handles += [plt.Line2D([], [], marker="o", ls="", markerfacecolor="#ffdd00", markeredgecolor="black", label="spawn"),
                 plt.Line2D([], [], marker="*", ls="", markersize=11, markerfacecolor="#ff3b30", markeredgecolor="black",

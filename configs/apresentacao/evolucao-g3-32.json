@@ -1,0 +1,46 @@
+{
+  "name": "evolucao-g3-32-seed10000025",
+  "group": "G3",
+  "tileset": "configs/tileset-v2.json",
+  "normalization": "configs/fase-5b-coerencia/normalization.json",
+  "sizes": [
+    32
+  ],
+  "seedStart": 10000025,
+  "seedCount": 1,
+  "parallelism": 1,
+  "saveMaps": true,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4,
+    "neighborAffinity": 1
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "curveEvery": 5000,
+  "budgetGenerations": {
+    "32": 300000
+  },
+  "ga": {
+    "popMin": 50,
+    "popMax": 60,
+    "crossoverProbability": 0.75,
+    "mutationProbability": 0.04,
+    "tournamentSize": 2,
+    "boostFactor": 1000
+  },
+  "fi2pop": {
+    "infeasibleQualityTieBreak": 0
+  },
+  "dynamicsEvery": 20,
+  "snapshotsAt": [
+    0,
+    2000,
+    10000,
+    50000,
+    150000,
+    299960
+  ]
+}
