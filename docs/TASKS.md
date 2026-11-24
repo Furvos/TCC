@@ -69,7 +69,9 @@
 | 6 | Experimentos (Windows, 23–24/11) | feito | |
 | 6 | Estatística, gráficos e `docs/RESULTS.md` (`analysis/stats_fase6.py`) | feito | |
 | 6 | Portão da Fase 6 (revisão dos resultados) | aguardando | |
-| 7 | G4 Penalizado (opcional) | não iniciada | aprovação explícita |
+| 6 | Apresentação do estado da pesquisa (slides + resumo/glossário) | feito (24/11) | |
+| — | **Ordem combinada (24/11): 1) viewer Unity → 2) G4 → 3) Fase 8; depois, o artigo** | | |
+| 7 | G4 Penalizado (opcional) | não iniciada | depois do viewer |
 | 8 | Escala ≥256×256 por chunks (opcional) | não iniciada | Fase 6 |
 
 ## Trilha do viewer (Unity)
