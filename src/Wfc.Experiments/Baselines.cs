@@ -137,6 +137,7 @@ namespace Wfc.Experiments
             var wfcOptions = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
 
             if (group == "G3") return RunFi2Pop(tileset, roles, layout, size, seedBase, budget, norm, config);
+            if (group == "GA1") return RunGa1(tileset, roles, layout, size, seedBase, budget, norm, config);
             long n = group == "G1" ? 1 : budget;
             var run = new RunResult { Group = group, Size = size, SeedBase = seedBase, Layout = layout };
             var wall = Stopwatch.StartNew();
@@ -175,6 +176,55 @@ namespace Wfc.Experiments
             run.MeanWfcMs = wfcMs / n;
             run.MeanEvalMs = evalWatch.Elapsed.TotalMilliseconds / n;
             run.Eval = best!;
+            if (run.Tiles != null) run.TileEntropy = SetMetrics.TileEntropy(run.Tiles, layout.Width, layout.Height, tileset.Count);
+            return run;
+        }
+
+        /// <summary>
+        /// GA1: Genetic-WFC com UMA população (controle das duas populações do G3). Mesmo cromossomo, operadores, seeds e
+        /// orçamento do G3; fitness = qualidade se factível, senão −soma das violações normalizadas (factível sempre à
+        /// frente). Mapa entregue: o de maior fitness (mesmo critério do G2 e do G3).
+        /// </summary>
+        private static RunResult RunGa1(Tileset tileset, TileRoles roles, MapLayout layout, int size, ulong seedBase, long budget,
+                                        ViolationNormalization norm, ExperimentConfig config)
+        {
+            var p = config.Ga;
+            p.Wfc = new WfcOptions { MaxBacktracksPerAttempt = config.Solver.MaxBacktracksPerAttempt, MaxRestarts = config.Solver.MaxRestarts, NeighborAffinity = config.Solver.NeighborAffinity };
+            long feasibleCount = 0;
+            Func<MapEvaluation, double> fitness = e =>
+            {
+                if (e.Feasible) { feasibleCount++; return e.Quality; }
+                return -e.ViolationSum;
+            };
+            var ga = new Wfc.Evolution.GeneticWfc(tileset, roles, layout, seedBase, seedBase, p, fitness, norm, config.Presence(size));
+            var run = new RunResult { Group = "GA1", Size = size, SeedBase = seedBase, Layout = layout };
+            var wall = Stopwatch.StartNew();
+            ga.Initialize();
+            void Point()
+            {
+                var b = ga.Best;
+                run.Curve.Add((ga.Generations, b.Evaluation.Feasible ? 0.0 : b.Evaluation.ViolationSum, (int)Math.Min(int.MaxValue, feasibleCount)));
+            }
+            Point();
+            long nextCurve = config.CurveEvery;
+            while (ga.Generations + p.PopMin <= budget)
+            {
+                ga.Step();
+                if (config.CurveEvery > 0 && ga.Generations >= nextCurve) { Point(); nextCurve += config.CurveEvery; }
+            }
+            Point();
+            wall.Stop();
+            var best = ga.Best;
+            run.Generations = ga.Generations;
+            run.WallSeconds = wall.Elapsed.TotalSeconds;
+            run.MeanWfcMs = double.NaN;
+            run.MeanEvalMs = double.NaN;
+            run.FeasibleCount = (int)Math.Min(int.MaxValue, feasibleCount);
+            run.FirstFeasibleAt = ga.FirstFeasible?.Birth ?? -1;
+            run.Tiles = best.Tiles;
+            run.ResultWfcSeed = seedBase;
+            run.ResultIndex = best.Birth;
+            run.Eval = best.Evaluation;
             if (run.Tiles != null) run.TileEntropy = SetMetrics.TileEntropy(run.Tiles, layout.Width, layout.Height, tileset.Count);
             return run;
         }
@@ -249,7 +299,7 @@ namespace Wfc.Experiments
         public static int Run(string root, string configPath)
         {
             var config = ExperimentConfig.Load(configPath);
-            if (config.Group != "G1" && config.Group != "G2" && config.Group != "G3") throw new InvalidDataException($"Grupo não suportado: {config.Group}");
+            if (config.Group != "G1" && config.Group != "G2" && config.Group != "G3" && config.Group != "GA1") throw new InvalidDataException($"Grupo não suportado: {config.Group}");
             var tileset = TilesetLoader.LoadFile(Path.Combine(root, config.Tileset), out string tilesetName);
             var roles = new TileRoles(tileset);
             string outDir = Path.Combine(root, "results", config.Name);

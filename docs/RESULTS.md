@@ -130,3 +130,19 @@ Tempos com 4 execuções em paralelo. O G3 gera 299 960 mapas (6 mil épocas × 
   - O FI-2Pop não foi comparado na Fase 6 com o GA de uma população; a comparação de sanidade (Fase 4/5, 10 seeds) mostrou que os dois são idênticos antes do primeiro factível.
   - As restrições, os limites (rio ≥ W/2, montanha ≥ 8) e os pesos iguais na qualidade são escolhas do projeto (D-031 a D-036, D-043).
   - Um único tileset; a rodada de coerência (D-042 a D-046) ajustou regras antes da Fase 6 olhando pilotos com seeds 4 000 001 a 010, diferentes das seeds oficiais.
+
+## 8. Controle: GA de uma população (GA1), 32×32
+
+Rodado na nuvem (Linux, 2 execuções em paralelo) em 24/11, com o mesmo código determinístico, as mesmas 30 seeds e o mesmo orçamento do G3. Config: `configs/fase-6/ga1-32.json`. Fitness = qualidade se factível, senão −soma normalizada (factível sempre à frente). Mesmo cromossomo, operadores, elitismo (10) e tamanhos (50 filhos, até 60) do Genetic-WFC.
+
+| Medida | G3 (FI-2Pop-WFC) | GA1 | Teste |
+|---|---|---|---|
+| Execuções com factível | 17 de 30 | 21 de 30 | Fisher, p = 0,42 |
+| Soma de violações, mediana [Q1–Q3] | 0,000 [0,000–0,022] | 0,000 [0,000–0,011] | Mann-Whitney, p = 0,29; Wilcoxon pareado, p = 0,52 |
+| Qualidade dos factíveis, mediana | 0,685 | 0,665 | Mann-Whitney, p = 0,049; δ de Cliff = 0,38 (médio) |
+| Qualidade nas 14 seeds factíveis nos dois | G3 melhor em 11 | GA1 melhor em 3 | Wilcoxon pareado, p = 0,030 |
+| Sinuosidade dos factíveis, mediana | 0,128 | 0,063 | — |
+| 1º factível (gerações, mediana) | 115 010 | 81 073 | — |
+| Hamming médio / JS / células isoladas | 0,569 / 0,133 / 15,4% | 0,563 / 0,133 / 15,2% | — |
+
+Leitura: a factibilidade vem principalmente da busca evolutiva que guia o WFC (Genetic-WFC); as duas populações não aumentam a factibilidade (o GA1 chega antes e em mais seeds, sem diferença significativa), mas entregam mapas factíveis de qualidade maior. Efeito médio e marginal; confirmar com mais seeds.
