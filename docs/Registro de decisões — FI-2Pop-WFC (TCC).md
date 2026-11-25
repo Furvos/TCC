@@ -118,7 +118,11 @@ No G1 o custo computacional não se aplica (uma geração só por mapa). No G2 �
 
 | ID | Tipo | Decisão | Motivo |
 | --- | --- | --- | --- |
-| D-006 | P | Unity LTS para o viewer | Número exato a confirmar quando a trilha do viewer começar |
+| D-006 | P | Unity LTS para o viewer | Versão exata definida na D-047 |
+| D-047 · Unity 6.3 LTS no viewer | P | Viewer em Unity 6000.3.10f1 (Unity 6.3 LTS), projeto 3D Built-In Render Pipeline | Versão instalada no computador do Nícolas; LTS atual |
+| D-048 · Viewer sem pacotes externos | E | Shader próprio de cor por vértice, leitor JSON próprio, HUD IMGUI, entrada compatível com os dois sistemas da Unity, montagem automática ao dar Play | Abre em qualquer projeto 3D novo sem instalar nada |
+| D-049 · Terreno contínuo por alturas de canto | E | Média das células nos cantos + suavização laplaciana ajustável, cor por célula, modo blocos, pedaços de 64×64 | Leitura célula a célula com relevo contínuo; 256×256 navegável |
+| D-050 · Modo a pé respeita a navegabilidade | E | Movimento bloqueado ao entrar em água, montanha ou borda, além da colisão | A água fica abaixo do chão e não barraria pela física |
 
 ## Diferenças em relação a Bailly & Levieux (2022)
 

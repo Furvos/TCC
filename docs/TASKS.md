@@ -78,8 +78,10 @@
 
 | Item | Status | Bloqueio |
 |---|---|---|
-| Confirmar versão exata da Unity LTS | pendente | Nícolas |
-| Início do viewer | não iniciado | formato de mapa e `/samples` (Fase 1) |
+| Confirmar versão exata da Unity LTS | feito: 6000.3.10f1 (D-047) | |
+| Código do viewer (carga, terreno, navegação, overlays, HUD, comparação, capturas) | feito (25/11), compilado fora da Unity | |
+| Mapas de exemplo em `StreamingAssets/samples` e `docs/VIEWER.md` | feito (25/11) | |
+| Portão do viewer: testar na Unity (Play, 64×64 < 1 s, modo a pé, capturas) | aguardando | Nícolas |
 
 ## Infraestrutura
 

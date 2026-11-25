@@ -1,5 +1,8 @@
 # viewer-unity
 
-Projeto Unity do visualizador 3D (trilha separada; ver "Módulo de Visualização 3D" no prompt de coordenação).
-Ainda não iniciado: aguarda a confirmação da versão exata da Unity LTS.
-Consome apenas arquivos no formato de `docs/MAP_FORMAT.md` (exemplos em `/samples`).
+Visualizador 3D dos mapas (Unity 6000.3.10f1, Built-in Render Pipeline). Instruções, teclas e decisões em `docs/VIEWER.md`.
+
+- `Assets/Viewer/` — código (scripts, shader, menu de editor).
+- `Assets/StreamingAssets/samples/` — mapas de exemplo da Fase 6 e da evolução do G3.
+
+Consome apenas arquivos no formato de `docs/MAP_FORMAT.md`.

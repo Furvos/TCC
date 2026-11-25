@@ -3,6 +3,12 @@
 Mudanças de código, formato e métricas. Mudança de métrica depois do início dos experimentos exige registro aqui e nova rodada dos grupos afetados.
 
 
+## 2026-11-25 — Viewer Unity (D-047 a D-050)
+
+- `viewer-unity/Assets/Viewer/`: leitor de mapas (`MiniJson`, `MapData`, valida `schemaVersion` 1), `BiomeConfig` (ScriptableObject), terreno contínuo ou em blocos por pedaços de 64×64 (`TerrainBuilder`), overlays (caminho, spawn/objetivo, violações), câmera de voo, modo a pé e vista de cima (`CameraRig`), HUD, comparação entre grupos e capturas (`ViewerApp`), shader `TccViewer/VertexColorLit`, menu "TCC → Criar BiomeConfig editável".
+- 19 mapas de exemplo em `viewer-unity/Assets/StreamingAssets/samples` (Fase 6 e evolução do G3). Documentação em `docs/VIEWER.md`.
+- Não muda gerador, formato nem métricas.
+
 ## 2026-11-23 — Estrada afrouxada (D-046) e configs da Fase 6 na v2
 
 - `PresenceRequirement.RoadOrphans` / `roadOrphans` nas configs (padrão true): false = V_road só com a ligação spawn→objetivo. +1 teste (91).
