@@ -196,7 +196,7 @@ namespace Wfc.Experiments
                 if (e.Feasible) { feasibleCount++; return e.Quality; }
                 return -e.ViolationSum;
             };
-            var ga = new Wfc.Evolution.GeneticWfc(tileset, roles, layout, seedBase, seedBase, p, fitness, norm, config.Presence(size));
+            var ga = new Wfc.Evolution.GeneticWfc(tileset, roles, layout, seedBase, seedBase, p, fitness, norm, config.Presence(size)) { SortPopulation = true };
             var run = new RunResult { Group = "GA1", Size = size, SeedBase = seedBase, Layout = layout };
             var wall = Stopwatch.StartNew();
             ga.Initialize();
@@ -221,6 +221,8 @@ namespace Wfc.Experiments
             run.MeanEvalMs = double.NaN;
             run.FeasibleCount = (int)Math.Min(int.MaxValue, feasibleCount);
             run.FirstFeasibleAt = ga.FirstFeasible?.Birth ?? -1;
+            run.Contradictions = (int)ga.Contradictions; run.Backtracks = (int)ga.Backtracks; run.Restarts = (int)ga.Restarts;
+            if (ga.WfcFailures > 0) Console.Error.WriteLine($"GA1 seed {seedBase}: {ga.WfcFailures} falhas do WFC");
             run.Tiles = best.Tiles;
             run.ResultWfcSeed = seedBase;
             run.ResultIndex = best.Birth;

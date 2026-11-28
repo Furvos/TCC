@@ -1,0 +1,35 @@
+{
+  "name": "phase6-ga1s-32",
+  "group": "GA1",
+  "tileset": "configs/tileset-v2.json",
+  "normalization": "configs/fase-5b-coerencia/normalization.json",
+  "sizes": [
+    32
+  ],
+  "seedStart": 10000001,
+  "seedCount": 30,
+  "parallelism": 2,
+  "saveMaps": true,
+  "solver": {
+    "maxBacktracksPerAttempt": 1000,
+    "maxRestarts": 4,
+    "neighborAffinity": 1
+  },
+  "anchors": {
+    "oppositeHalves": true,
+    "minDistance": null
+  },
+  "curveEvery": 5000,
+  "budgetGenerations": {
+    "32": 300000
+  },
+  "ga": {
+    "popMin": 50,
+    "popMax": 60,
+    "crossoverProbability": 0.75,
+    "mutationProbability": 0.04,
+    "tournamentSize": 2,
+    "boostFactor": 1000
+  },
+  "dynamicsEvery": 20
+}

@@ -140,6 +140,17 @@ namespace Wfc.Evolution
         public long Generations { get; private set; }
         /// <summary>Primeiro indivíduo factível encontrado (custo computacional, D-026), ou null.</summary>
         public Individual? FirstFeasible { get; private set; }
+        /// <summary>
+        /// Guarda a população ordenada por fitness (estável: em empate, quem chegou antes), como o Truncate do FI-2Pop.
+        /// Com isso o GA1 sorteia os mesmos pais que o G3 e os dois são idênticos até o primeiro factível.
+        /// </summary>
+        public bool SortPopulation { get; set; }
+        /// <summary>Contadores do WFC somados em todas as gerações (contradições, backtracks, recomeços, falhas).</summary>
+        public long Contradictions, Backtracks, Restarts, WfcFailures;
+
+        private List<Individual> Ord(List<Individual> xs) => SortPopulation
+            ? xs.Select((x, i) => (x, i)).OrderByDescending(t => t.x.Fitness).ThenBy(t => t.i).Select(t => t.x).ToList()
+            : xs;
 
         public Individual Best => Population.OrderByDescending(i => i.Fitness).First();
 
@@ -149,6 +160,7 @@ namespace Wfc.Evolution
             var weights = new BoostedWeights(_tileset, genes, Parameters.BoostFactor);
             var r = _solver.Run(WfcSeed, _layout.FixedTiles, weights, Parameters.Wfc);
             Generations++;
+            Contradictions += r.Contradictions; Backtracks += r.Backtracks; Restarts += r.Restarts; if (r.Tiles == null) WfcFailures++;
             var e = _evaluator.Evaluate(r.Tiles, _layout.Spawn, _layout.Goal);
             int[] reencoded = r.Tiles != null ? (int[])r.Tiles.Clone() : genes;
             var ind = new Individual(reencoded, r.Tiles, e, _fitness(e), Generations);
@@ -162,6 +174,7 @@ namespace Wfc.Evolution
             Population = new List<Individual>(Parameters.PopMax);
             for (int i = 0; i < Parameters.PopMax; i++)
                 Population.Add(Express(GeneticOperators.RandomGenes(_alphabet, _layout.FixedTiles, ref _rng)));
+            Population = Ord(Population);
             Epoch = 0;
         }
 
@@ -185,7 +198,7 @@ namespace Wfc.Evolution
             }
 
             next.AddRange(Population.OrderByDescending(x => x.Fitness).Take(p.PopMax - p.PopMin));
-            Population = next;
+            Population = Ord(next);
             Epoch++;
         }
 
